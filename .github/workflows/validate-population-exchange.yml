@@ -1,0 +1,90 @@
+name: Validate public population exchange
+on:
+  pull_request:
+    paths:
+      - 'scripts/catalogo_poblacion.py'
+      - 'scripts/export_population.py'
+      - 'scripts/tests/test_export_public_population.py'
+      - 'app/data/seed/observations.csv'
+      - '.github/workflows/validate-population-exchange.yml'
+      - '.github/workflows/observable-pages.yml'
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s scripts/tests -p 'test_export_public_population.py' -v
+      - run: python scripts/export_population.py
+      - run: python scripts/validate_public.py
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      CI: 'true'
+    steps:
+      - name: Read isolated public source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install free local build dependencies
+        run: |
+          python -m pip install --disable-pip-version-check 'openpyxl>=3.1,<4'
+          npm ci
+      - name: Build 22 official ministry and 17 CCAA spending datasets
+        run: python scripts/build_administration_sankeys.py
+      - name: Build historical COFOG treemap from reconciled official IGAE 1995–2024
+        run: python scripts/build_cofog_history.py
+      - name: Load official housing-appraisal quarterly histories by region
+        run: python scripts/build_housing_history.py
+      - name: Verify official social trends and reconciled pension denominator
+        run: node --test scripts/tests/test_social_trends.mjs
+      - name: Inspect COFOG historical xlsx for verified year extraction
+        run: python scripts/inspect_cofog_history.py
+      - name: Weekly check against official INE and IGAE sources
+        run: python scripts/refresh_official.py
+      - name: Read latest literal INE observations
+        run: python scripts/fetch_ine_latest.py
+      - name: Unit tests · pinned INE series and fail-closed updates
+        run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
+      - name: Search semantics · COFOG health and project anti-false-positives
+        run: node --test scripts/tests/test_spending_query.mjs
+      - name: Official Treasury debt 2024 · gross issuance / principal redemption / net
+        run: node --test scripts/tests/test_treasury_debt.mjs
+      - name: Responsive navigation · hide mobile menu on desktop, prevent overlap
+        run: node --test scripts/tests/test_nav_responsive.mjs
+      - name: Electoral comparison · traceable 29N proposals and candidate CV
+        run: node --test scripts/tests/test_elections_29n.mjs
+      - name: Visual treemap · quantitative area and classification reconciliation
+        run: node --test scripts/tests/test_cofog_treemap.mjs
+      - name: Update only validated annual population figures (official INE ECP320)
+        run: python scripts/update_ine_ecp320.py
+      - name: Inspect official IGAE annual S13 workbook (no numerical overwrite)
+        run: python scripts/inspect_igae_annual.py
+      - name: Validate statistical and public-only data
+        run: python scripts/validate_public.py
+      - name: Compile original V2 dashboard and Sankey
+        run: npm run build
+      - name: Export validated public population observations
+        run: python scripts/export_population.py
+      - name: Include IDEA LAB logo and favicon in published files
+        run: |
+          cp app/logo-idea-lab.svg dist/logo-idea-lab.svg
+          cp app/favicon.svg dist/favicon.svg
+      - name: Audit public bundle and Sankey integrity
+        run: python scripts/audit_build.py
+      - name: Browser smoke test · no Observable RuntimeError and visible Sankey/KPIs
+        run: python scripts/smoke_runtime.py
