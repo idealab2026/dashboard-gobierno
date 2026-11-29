@@ -121,7 +121,8 @@ def apply_official(years,fields,rows):
                        value=str(value),unit=unit,reference_period=str(year),
                        source="INE · ECP320 (serie nacional, 1 de enero)",
                        source_url=REFERENCE_URL,source_revision_date=today,status=status,
-                       notes="Valor de 1 de enero obtenido automáticamente del INE. Estado de revisión provisional hasta confirmación explícita del INE.")
+                       definition=("Población residente total a 1 de enero." if indicator=="poblacion_residente" else "Variación porcentual interanual de población residente a 1 de enero."),
+                       notes=("Valor de 1 de enero obtenido automáticamente del INE. Estado de revisión provisional hasta confirmación explícita del INE." if indicator=="poblacion_residente" else "Variación calculada sobre población de 1 de enero obtenida del INE; el dato base es provisional."))
             return {k:base.get(k,"") for k in fields}
         rows.append(row("poblacion_residente","Población residente",population,"personas","provisional"))
         rows.append(row("crecimiento_poblacion","Crecimiento población",
