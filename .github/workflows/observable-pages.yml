@@ -11,6 +11,7 @@ on:
       - '.github/workflows/observable-pages.yml'
   schedule:
     - cron: '17 7 * * 1'
+    - cron: '57 7 * * 1' # Reconcilia el snapshot central después del refresco.
   workflow_dispatch:
 
 permissions:
