@@ -1,0 +1,23 @@
+name: Validate public population exchange
+on:
+  pull_request:
+    paths:
+      - 'scripts/catalogo_poblacion.py'
+      - 'scripts/export_population.py'
+      - 'scripts/tests/test_export_public_population.py'
+      - 'app/data/seed/observations.csv'
+      - '.github/workflows/validate-population-exchange.yml'
+      - '.github/workflows/observable-pages.yml'
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s scripts/tests -p 'test_export_public_population.py' -v
+      - run: python scripts/export_population.py
+      - run: python scripts/validate_public.py
