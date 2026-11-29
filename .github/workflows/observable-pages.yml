@@ -81,10 +81,14 @@ jobs:
         run: python scripts/inspect_igae_annual.py
       - name: Validate statistical and public-only data
         run: python scripts/validate_public.py
+      - name: Select verified central population or keep producer
+        run: python scripts/select_population.py
       - name: Compile original V2 dashboard and Sankey
         run: npm run build
       - name: Export validated public population observations
         run: python scripts/export_population.py
+      - name: Record population source used for this build
+        run: cp .population-build-status.json dist/data/population-origin.json
       - name: Include IDEA LAB logo and favicon in published files
         run: |
           cp app/logo-idea-lab.svg dist/logo-idea-lab.svg

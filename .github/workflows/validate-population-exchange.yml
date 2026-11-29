@@ -4,6 +4,9 @@ on:
     paths:
       - 'scripts/catalogo_poblacion.py'
       - 'scripts/export_population.py'
+      - 'scripts/select_population.py'
+      - 'scripts/tests/test_population_consumer.py'
+      - 'app/data/observations.csv.py'
       - 'scripts/update_ine_ecp320.py'
       - 'scripts/tests/test_update_ine_ecp320.py'
       - 'scripts/tests/test_export_public_population.py'
@@ -21,6 +24,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s scripts/tests -p 'test_export_public_population.py' -v
+      - run: python -m unittest discover -s scripts/tests -p 'test_population_consumer.py' -v
+      - name: Comprobar selección central real
+        run: |
+          python scripts/select_population.py
+          python -c 'import json,pathlib; assert json.loads(pathlib.Path(".population-build-status.json").read_text())["origin"] == "central_verified"'
       - run: python scripts/export_population.py
       - run: python scripts/validate_public.py
   build:
@@ -78,10 +86,16 @@ jobs:
         run: python scripts/inspect_igae_annual.py
       - name: Validate statistical and public-only data
         run: python scripts/validate_public.py
+      - name: Select verified central population or keep producer
+        run: python scripts/select_population.py
+      - name: Confirm real central selection after official update
+        run: python -c 'import json,pathlib; assert json.loads(pathlib.Path(".population-build-status.json").read_text())["origin"] == "central_verified"'
       - name: Compile original V2 dashboard and Sankey
         run: npm run build
       - name: Export validated public population observations
         run: python scripts/export_population.py
+      - name: Record population source used for this build
+        run: cp .population-build-status.json dist/data/population-origin.json
       - name: Include IDEA LAB logo and favicon in published files
         run: |
           cp app/logo-idea-lab.svg dist/logo-idea-lab.svg
