@@ -49,6 +49,10 @@ class PopulationSyncTests(unittest.TestCase):
         growth=[x for x in rows if x["year"]==str(nextyear) and x["indicator_id"]=="crecimiento_poblacion"]
         self.assertEqual(len(growth),1)
         self.assertEqual(growth[0]["status"],"calculado")
+        self.assertEqual(growth[0]["definition"],"Variación porcentual interanual de población residente a 1 de enero.")
+        self.assertIn("calculada",growth[0]["notes"])
+        self.assertIn("provisional",growth[0]["notes"])
+        self.assertEqual(rows[:len(self.rows)],self.rows)
     def test_past_revision_blocks_publication(self):
         bad=dict(self.history);bad[self.latest]+=1
         with self.assertRaises(mod.OfficialDataError):

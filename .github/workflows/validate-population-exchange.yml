@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/catalogo_poblacion.py'
       - 'scripts/export_population.py'
+      - 'scripts/update_ine_ecp320.py'
+      - 'scripts/tests/test_update_ine_ecp320.py'
       - 'scripts/tests/test_export_public_population.py'
       - 'app/data/seed/observations.csv'
       - '.github/workflows/validate-population-exchange.yml'
