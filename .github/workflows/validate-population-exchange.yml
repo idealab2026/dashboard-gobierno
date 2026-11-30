@@ -2,6 +2,8 @@ name: Validate public population exchange
 on:
   pull_request:
     paths:
+      - 'scripts/select_prices.py'
+      - 'scripts/tests/test_prices_consumer.py'
       - 'scripts/catalogo_precios.py'
       - 'scripts/export_prices.py'
       - 'scripts/tests/test_catalogo_precios.py'
@@ -26,6 +28,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -m unittest discover -s scripts/tests -p 'test_prices_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_catalogo_precios.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_export_public_population.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_population_consumer.py' -v
@@ -94,12 +97,18 @@ jobs:
         run: python scripts/select_population.py
       - name: Confirm real central selection after official update
         run: python -c 'import json,pathlib; assert json.loads(pathlib.Path(".population-build-status.json").read_text())["origin"] == "central_verified"'
+      - name: Select verified central historic prices or keep producer
+        run: python scripts/select_prices.py
+      - name: Confirm real central prices selection
+        run: python -c 'import json,pathlib; assert json.loads(pathlib.Path(".prices-build-status.json").read_text())["origin"] == "central_verified"'
       - name: Compile original V2 dashboard and Sankey
         run: npm run build
       - name: Exportar IPC histórico, base 2021
         run: python scripts/export_prices.py
       - name: Export validated public population observations
         run: python scripts/export_population.py
+      - name: Record historic prices source used for this build
+        run: cp .prices-build-status.json dist/data/prices-origin.json
       - name: Record population source used for this build
         run: cp .population-build-status.json dist/data/population-origin.json
       - name: Include IDEA LAB logo and favicon in published files
