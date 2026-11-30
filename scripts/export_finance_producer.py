@@ -98,10 +98,13 @@ def project(tables, digests):
             'scope': 'Datos importados; las figuras no son exhaustivas ni sumables y el ajuste no es un ingreso.',
             'counts': {kind: len(rows) for kind, rows in tables.items()}, **tables}
 
+def encode(document):
+    return (json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False) + '\n').encode()
+
 if __name__ == '__main__':
     tables, digests = load()
     document = project(tables, digests)
-    raw = (json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False) + '\n').encode()
+    raw = encode(document)
     target = Path('dist/data/public-finance-producer.json')
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(raw)

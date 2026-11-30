@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'scripts/select_prices.py'
+      - 'scripts/select_finance.py'
+      - 'scripts/export_finance_producer.py'
+      - 'scripts/tests/test_finance_consumer.py'
+      - 'app/data/_local.py'
       - 'scripts/tests/test_prices_consumer.py'
       - 'scripts/catalogo_precios.py'
       - 'scripts/export_prices.py'
@@ -29,6 +33,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s scripts/tests -p 'test_prices_consumer.py' -v
+      - run: python -m unittest discover -s scripts/tests -p 'test_finance_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_catalogo_precios.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_export_public_population.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_population_consumer.py' -v
@@ -101,6 +106,10 @@ jobs:
         run: python scripts/select_prices.py
       - name: Confirm real central prices selection
         run: python -c 'import json,pathlib; assert json.loads(pathlib.Path(".prices-build-status.json").read_text())["origin"] == "central_verified"'
+      - name: Select and confirm central public finance
+        run: |
+          python scripts/select_finance.py
+          python -c 'import json,pathlib; assert json.loads(pathlib.Path(".finance-build-status.json").read_text())["origin"] == "central_verified"'
       - name: Compile original V2 dashboard and Sankey
         run: npm run build
       - name: Exportar IPC histórico, base 2021
@@ -113,6 +122,8 @@ jobs:
         run: cp .prices-build-status.json dist/data/prices-origin.json
       - name: Record population source used for this build
         run: cp .population-build-status.json dist/data/population-origin.json
+      - name: Record public finance source used for this build
+        run: cp .finance-build-status.json dist/data/finance-origin.json
       - name: Include IDEA LAB logo and favicon in published files
         run: |
           cp app/logo-idea-lab.svg dist/logo-idea-lab.svg
