@@ -1,0 +1,30 @@
+name: Validar productor de finanzas públicas
+on:
+  pull_request:
+    paths:
+      - 'scripts/export_finance_producer.py'
+      - 'scripts/tests/test_finance_producer.py'
+      - 'app/data/seed/fact_finanzas_publicas_2024.csv'
+      - 'app/data/seed/dim_fuentes_finanzas_publicas.csv'
+      - 'app/data/seed/figuras_ingresos_2024.csv'
+      - '.github/workflows/validate-finance-producer.yml'
+      - '.github/workflows/observable-pages.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar contrato y rechazos
+        run: python -m unittest discover -s scripts/tests -p 'test_finance_producer.py' -v
+      - name: Construir productor y verificar recuentos
+        run: |
+          python scripts/export_finance_producer.py
+          python -c 'import json; d=json.load(open("dist/data/public-finance-producer.json")); assert d["counts"] == {"hechos":99,"fuentes":7,"figuras":24}'
