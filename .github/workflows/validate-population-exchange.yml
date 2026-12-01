@@ -2,6 +2,8 @@ name: Validate public population exchange
 on:
   pull_request:
     paths:
+      - 'app/components/kpi-card.js'
+      - 'scripts/tests/test_smi_kpi.cjs'
       - 'scripts/select_prices.py'
       - 'scripts/select_wages.py'
       - 'scripts/select_labour.py'
@@ -39,6 +41,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validar nota histórica del SMI
+        run: node --test scripts/tests/test_smi_kpi.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

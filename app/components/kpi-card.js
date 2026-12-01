@@ -132,6 +132,14 @@ export function KpiCard(data, options = {}) {
     : String(latest.year);
   const hasHistory = rows.length > 1;
 
+  const isSmi = indicatorId === "smi_mensual_14_pagas_Total" || indicatorId === "smi_anual_14_pagas_Total";
+  const smiHistoryNote = isSmi && rows.some(row => row.year === 2021)
+    ? indicatorId === "smi_anual_14_pagas_Total"
+      ? "En 2021 el SMI cambió en septiembre; la cifra anual es una referencia de 14 pagas, no lo efectivamente percibido."
+      : "En 2021 el SMI cambió en septiembre."
+    : "";
+
+
   const source =
     latest.source ||
     "Fuente no disponible";
@@ -184,6 +192,8 @@ export function KpiCard(data, options = {}) {
       ${hasHistory ? htl.html`<div class="kpi-diff"><span class="kpi-arrow">${arrow}</span>${diffText}</div>` : ""}
 
       ${hasHistory ? htl.html`<div class="kpi-spark">${sparkline}</div>` : ""}
+
+      ${smiHistoryNote ? htl.html`<small class="kpi-history-note">${smiHistoryNote}</small>` : ""}
 
       ${hasHistory ? htl.html`<div class="kpi-years"><span>${firstYear}</span><span>${latest.year}</span></div>` : htl.html`<div class="kpi-years"><span>Observación puntual</span><span>${periodLabel}</span></div>`}
 
