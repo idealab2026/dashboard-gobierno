@@ -93,6 +93,8 @@ jobs:
         run: npm run build
       - name: Exportar IPC histórico, base 2021
         run: python scripts/export_prices.py
+      - name: Exportar captura salarial EPA contrastada
+        run: python scripts/export_wages.py
       - name: Export validated public population observations
         run: python scripts/export_population.py
       - name: Exportar fuente de finanzas públicas con sus limitaciones

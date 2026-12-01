@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'scripts/select_prices.py'
+      - 'scripts/catalogo_salarios_epa.py'
+      - 'scripts/export_wages.py'
+      - 'scripts/tests/test_wages_contract.py'
       - 'scripts/select_finance.py'
       - 'scripts/export_finance_producer.py'
       - 'scripts/tests/test_finance_consumer.py'
@@ -33,6 +36,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s scripts/tests -p 'test_prices_consumer.py' -v
+      - run: python -m unittest discover -s scripts/tests -p 'test_wages_contract.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_finance_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_catalogo_precios.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_export_public_population.py' -v
@@ -114,6 +118,8 @@ jobs:
         run: npm run build
       - name: Exportar IPC histórico, base 2021
         run: python scripts/export_prices.py
+      - name: Exportar captura salarial EPA contrastada
+        run: python scripts/export_wages.py
       - name: Export validated public population observations
         run: python scripts/export_population.py
       - name: Exportar fuente de finanzas públicas con sus limitaciones
