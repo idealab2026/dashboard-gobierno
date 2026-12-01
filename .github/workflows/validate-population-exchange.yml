@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/select_prices.py'
       - 'scripts/select_wages.py'
+      - 'scripts/select_labour.py'
+      - 'scripts/tests/test_labour_consumer.py'
       - 'scripts/catalogo_empleo_epa.py'
       - 'scripts/export_labour.py'
       - 'scripts/tests/test_labour_contract.py'
@@ -43,6 +45,7 @@ jobs:
       - run: python -m unittest discover -s scripts/tests -p 'test_prices_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_wages_contract.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_labour_contract.py' -v
+      - run: python -m unittest discover -s scripts/tests -p 'test_labour_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_wages_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_finance_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_catalogo_precios.py' -v
@@ -117,6 +120,10 @@ jobs:
         run: python scripts/select_prices.py
       - name: Select verified central EPA wages or keep producer
         run: python scripts/select_wages.py
+      - name: Select verified central EPA labour rates or keep producer
+        run: python scripts/select_labour.py
+      - name: Confirm real central labour selection
+        run: python -c 'import json,pathlib; assert json.loads(pathlib.Path(".labour-build-status.json").read_text())["origin"] == "central_verified"'
       - name: Confirm real central wages selection
         run: python -c 'import json,pathlib; assert json.loads(pathlib.Path(".wages-build-status.json").read_text())["origin"] == "central_verified"'
       - name: Confirm real central prices selection
@@ -141,6 +148,8 @@ jobs:
         run: cp .prices-build-status.json dist/data/prices-origin.json
       - name: Record EPA wages source used for this build
         run: cp .wages-build-status.json dist/data/wages-origin.json
+      - name: Record EPA labour source used for this build
+        run: cp .labour-build-status.json dist/data/labour-origin.json
       - name: Record population source used for this build
         run: cp .population-build-status.json dist/data/population-origin.json
       - name: Record public finance source used for this build
