@@ -87,6 +87,8 @@ jobs:
         run: python scripts/select_population.py
       - name: Select verified central historic prices or keep producer
         run: python scripts/select_prices.py
+      - name: Select verified central EPA wages or keep producer
+        run: python scripts/select_wages.py
       - name: Select verified central public finance or keep producer
         run: python scripts/select_finance.py
       - name: Compile original V2 dashboard and Sankey
@@ -101,6 +103,8 @@ jobs:
         run: python scripts/export_finance_producer.py
       - name: Record historic prices source used for this build
         run: cp .prices-build-status.json dist/data/prices-origin.json
+      - name: Record EPA wages source used for this build
+        run: cp .wages-build-status.json dist/data/wages-origin.json
       - name: Record population source used for this build
         run: cp .population-build-status.json dist/data/population-origin.json
       - name: Record public finance source used for this build
