@@ -4,6 +4,9 @@ on:
     paths:
       - 'scripts/select_prices.py'
       - 'scripts/select_wages.py'
+      - 'scripts/catalogo_empleo_epa.py'
+      - 'scripts/export_labour.py'
+      - 'scripts/tests/test_labour_contract.py'
       - 'scripts/tests/test_wages_consumer.py'
       - 'scripts/catalogo_salarios_epa.py'
       - 'scripts/export_wages.py'
@@ -39,6 +42,7 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s scripts/tests -p 'test_prices_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_wages_contract.py' -v
+      - run: python -m unittest discover -s scripts/tests -p 'test_labour_contract.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_wages_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_finance_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_catalogo_precios.py' -v
@@ -127,6 +131,8 @@ jobs:
         run: python scripts/export_prices.py
       - name: Exportar captura salarial EPA contrastada
         run: python scripts/export_wages.py
+      - name: Exportar tasas laborales EPA contrastadas
+        run: python scripts/export_labour.py
       - name: Export validated public population observations
         run: python scripts/export_population.py
       - name: Exportar fuente de finanzas públicas con sus limitaciones
