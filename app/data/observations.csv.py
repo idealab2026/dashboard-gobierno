@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root / 'scripts'))
 source = (root / 'app/data/seed/observations.csv').read_text(encoding='utf-8-sig')
 replacement = {}
-for name, module in (('population','catalogo_poblacion'), ('prices','catalogo_precios'), ('wages','catalogo_salarios_epa')):
+for name, module in (('population','catalogo_poblacion'), ('prices','catalogo_precios'), ('wages','catalogo_salarios_epa'), ('labour','catalogo_empleo_epa')):
     status = root / ('.' + name + '-build-status.json')
     if not status.exists():
         continue

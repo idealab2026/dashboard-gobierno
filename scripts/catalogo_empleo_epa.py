@@ -62,3 +62,12 @@ def verify(raw):
   or doc['schema']!=SCHEMA or doc['primary_snapshot_checked_on']!='2026-12-01'
   or doc['historical_availability'] is not None or doc['temporal_note']!=NOTE):raise ValueError('Metadatos no admitidos')
  validate(doc['records']);return doc
+
+def select(source, central_bytes=None, expected_sha256=None):
+ """El productor prevalece salvo igualdad exacta con una copia central verificada."""
+ local=encode_csv(source.encode('utf-8')); local_doc=verify(local)
+ try:
+  if not isinstance(central_bytes,bytes) or not isinstance(expected_sha256,str):raise ValueError('Snapshot ausente')
+  if hashlib.sha256(central_bytes).hexdigest()!=expected_sha256 or central_bytes!=local:raise ValueError('Snapshot distinto')
+  return 'central_verified',verify(central_bytes)['records']
+ except (ValueError,TypeError,KeyError,UnicodeDecodeError):return 'producer_fallback',local_doc['records']
