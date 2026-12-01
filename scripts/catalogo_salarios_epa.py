@@ -65,3 +65,17 @@ def verify(raw):
         raise ValueError('Metadatos no admitidos')
     validate(doc['records'])
     return doc
+
+def select(source, central_bytes=None, expected_sha256=None):
+    """El productor prevalece salvo igualdad exacta con una copia central verificada."""
+    local=encode_csv(source.encode('utf-8'))
+    local_doc=verify(local)
+    try:
+        if not isinstance(central_bytes,bytes) or not isinstance(expected_sha256,str):
+            raise ValueError('Snapshot ausente')
+        if hashlib.sha256(central_bytes).hexdigest()!=expected_sha256 or central_bytes!=local:
+            raise ValueError('Snapshot distinto')
+        doc=verify(central_bytes)
+        return 'central_verified',doc['records']
+    except (ValueError,TypeError,KeyError,UnicodeDecodeError):
+        return 'producer_fallback',local_doc['records']
