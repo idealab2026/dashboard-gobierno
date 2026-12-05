@@ -3004,6 +3004,10 @@ const sectionDefinitions = {
     title: "Economía y precios",
     description:
       "Crecimiento, renta, tamaño de la economía y evolución de los precios.",
+    action: {
+      label: "Ver vídeo · ¿Por qué la compra sigue cara si baja la inflación? (31 s) ↗",
+      href: "https://x.com/LARREALIDAD/status/2129279618297594041"
+    },
 
     analysis: () => [
     `El PIB real crece un ${formatLatest(
