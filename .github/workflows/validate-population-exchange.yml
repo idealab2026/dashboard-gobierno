@@ -2,6 +2,10 @@ name: Validate public population exchange
 on:
   pull_request:
     paths:
+      - 'scripts/catalogo_smi.py'
+      - 'scripts/smi_public_provenance.json'
+      - 'scripts/export_smi.py'
+      - 'scripts/tests/test_smi_contract.py'
       - 'app/components/kpi-card.js'
       - 'scripts/tests/test_smi_kpi.cjs'
       - 'scripts/select_prices.py'
@@ -49,6 +53,7 @@ jobs:
       - run: python -m unittest discover -s scripts/tests -p 'test_prices_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_wages_contract.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_labour_contract.py' -v
+      - run: python -m unittest discover -s scripts/tests -p 'test_smi_contract.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_labour_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_wages_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_finance_consumer.py' -v
@@ -144,6 +149,8 @@ jobs:
         run: python scripts/export_wages.py
       - name: Exportar tasas laborales EPA contrastadas
         run: python scripts/export_labour.py
+      - name: Exportar captura SMI y procedencia
+        run: python scripts/export_smi.py
       - name: Export validated public population observations
         run: python scripts/export_population.py
       - name: Exportar fuente de finanzas públicas con sus limitaciones
