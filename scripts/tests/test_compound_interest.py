@@ -25,12 +25,11 @@ class CompoundInterestTests(unittest.TestCase):
             def european(value):
                 return f"{value:,.2f}".replace(",","_").replace(".",",").replace("_",".")
             for age in (0,10,20,30,40,50,60,67):
-                # es-ES locale does not insert a thousands separator for four-digit numbers.
                 value=principal*(1+r)**age
-                formatted=european(value) if value>=10000 else f"{value:.2f}".replace(".",",")
+                formatted=european(value)
                 self.assertIn(formatted+" €",article)
             for value in (c,p*300,p*300-c,c*D("1.02")**67,p*D("1.02")**67):
-                formatted=european(value) if value>=10000 else f"{value:.2f}".replace(".",",")
+                formatted=european(value)
                 self.assertIn(formatted+" €",article)
         self.assertIn("Rentabilidad futura no está garantizada".lower(),article.lower())
         self.assertIn("https://x.com/LARREALIDAD/status/2132471327072109029",article)
