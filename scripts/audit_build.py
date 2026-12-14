@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 d=Path("dist")
 errors=[]
-for name in ("index.html","finanzas-publicas.html","metodologia.html","buscador-partidas.html","administraciones.html"):
+for name in ("index.html","finanzas-publicas.html","metodologia.html","buscador-partidas.html","administraciones.html","interes-compuesto.html"):
     if not (d/name).exists(): errors.append("Falta página "+name)
 f=(d/"finanzas-publicas.html")
 if f.exists():
@@ -23,6 +23,13 @@ if admin_html.exists():
     markup=admin_html.read_text(encoding="utf-8")
     if "il-admin-intro" not in markup or "El dinero público, administración por administración" not in markup:
         errors.append("Falta la portada de los dos Sankeys por administración")
+
+article_html=d/"interes-compuesto.html"
+if article_html.exists():
+    article_markup=article_html.read_text(encoding="utf-8")
+    for fragment in ('id="estudio-interes-compuesto"', '406.016,27', '2.960,25', 'https://x.com/LARREALIDAD/status/2132471327072109029'):
+        if fragment not in article_markup:
+            errors.append("Entrada de interés compuesto incompleta: "+fragment)
 
 # A logo and icon are required on every release, not merely in source.
 for name in ("logo-idea-lab.svg", "favicon.svg"):
@@ -59,7 +66,7 @@ class AnchorLinks(HTMLParser):
    if href:self.hrefs.append(href)
 
 pages=("index.html","quienes-somos.html","actualizaciones.html",
-       "metodologia.html","finanzas-publicas.html","buscador-partidas.html","administraciones.html")
+       "metodologia.html","finanzas-publicas.html","buscador-partidas.html","administraciones.html","interes-compuesto.html")
 for page in pages:
  published=d/page
  if not published.exists():

@@ -3177,6 +3177,10 @@ const sectionDefinitions = {
     title: "Pensiones, cotizantes y envejecimiento",
     description:
       "Prestaciones, pensionistas, cotizaciones y estructura de edades: cada magnitud conserva su ámbito y periodo de referencia.",
+    action: {
+      label: "Análisis · De 3.000 € al nacer a una renta de jubilación ↗",
+      href: "./interes-compuesto.html"
+    },
     note:
       "No confundas 10,57 millones de pensiones con cerca de 9,6 millones de personas pensionistas. La nómina contributiva mensual de octubre de 2026 tampoco es el gasto anual COFOG de 2024.",
     analysis: () => [

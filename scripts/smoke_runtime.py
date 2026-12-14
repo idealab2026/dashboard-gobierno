@@ -111,6 +111,8 @@ def main() -> None:
                     raise AssertionError("Error runtime en reintento de portada")
             if not all(checks.values()):
                 raise AssertionError(f"Runtime incompleto tras reintento: {checks}; HTML chars={len(dom)}")
+            if not re.search(r'href="(?:\./|/dashboard-gobierno/)?interes-compuesto\.html"', dom):
+                raise AssertionError("Falta enlace al estudio de interés compuesto en Pensiones")
             print(f"Observatorio OK en Chrome: {checks}")
             # The default route must already show every published Treasury
             # debt number IN the principal diagram, with no mode switch.
