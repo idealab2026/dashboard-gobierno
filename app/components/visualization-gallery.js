@@ -19,6 +19,31 @@ const sv=(tag,props={})=>{
 };
 const normal=s=>(s||"").toLocaleLowerCase("es").normalize("NFD")
  .replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+// Catálogo de trabajos con página propia. Añadir aquí cada nuevo estudio publicado.
+export const linkedStudies=Object.freeze([
+ {id:"interes-compuesto",kind:"estudio",title:"De 3.000 € al nacer a una renta de jubilación",tag:"Pensiones · Ahorro",
+  metric:"2.960,25 €/mes",info:"14 dic. 2026 · Simulación financiera",href:"./interes-compuesto.html",
+  description:"67 años de capitalización y 25 años de retiradas. Fórmulas, tablas, hipótesis y vídeo original.",
+  keywords:"interes compuesto inversion jubilacion s&p 500 rentabilidad real ahorro inflacion capitalizacion"},
+ {id:"elecciones-29n",kind:"estudio",title:"Comparador de programas electorales",tag:"Instituciones",
+  metric:"29N · 2026",info:"Comparación documental",href:"./elecciones-29n.html",
+  description:"Consulta los programas, las propuestas y los perfiles de los candidatos con sus fuentes.",
+  keywords:"elecciones candidatos programas propuestas comparacion politica institucional"},
+ {id:"mapa-dinero",kind:"visualizacion",title:"Mapa del dinero público",tag:"Finanzas públicas",
+  metric:"Sankey",info:"Ingresos · gasto · deuda",href:"./finanzas-publicas.html",
+  description:"Explora los flujos de recursos públicos y las relaciones entre financiación y gasto.",
+  keywords:"sankey impuestos presupuesto ingresos gastos deuda dinero publico"},
+ {id:"administraciones",kind:"visualizacion",title:"El dinero público por administración",tag:"Sector público",
+  metric:"Ministerios y CCAA",info:"Exploradores interactivos",href:"./administraciones.html",
+  description:"Consulta los mapas de gasto por ministerio y comunidad autónoma.",
+  keywords:"sankey administraciones ministerios comunidades autonomas gasto presupuesto"}
+]);
+export function matchesCatalogEntry(spec,query,kind="todos"){
+ const type=spec.kind||"visualizacion";
+ if(kind!=="todos"&&kind!==type)return false;
+ const haystack=normal([spec.title,spec.tag,spec.info,spec.keywords,spec.description,spec.metric,type==="estudio"?"estudio detallado":"visualizacion grafica"].filter(Boolean).join(" "));
+ return normal(query).split(" ").filter(Boolean).every(word=>haystack.includes(word));
+}
 function spark(points,{color="#b89b5e",minY,maxY}={}){
  const w=350,h=110,p=10;
  const root=sv("svg",{viewBox:"0 0 350 110",role:"presentation","aria-hidden":"true"});
@@ -104,23 +129,40 @@ export function createVisualizationGallery({treemap,socialRoot,rows,history,soci
  if(!treemap||!socialRoot)throw Error("Los gráficos originales son obligatorios");
  const root=el("section","il-gallery");
  root.id="atlas-galeria";
- root.setAttribute("aria-label","Catálogo interactivo de visualizaciones");
+ root.setAttribute("aria-label","Catálogo de estudios y visualizaciones");
  const searchArea=el("div","il-gallery-toolbar");
  const wrapper=el("label","il-gallery-search");
  const lens=el("span","il-gallery-search-icon","⌕");
  const input=el("input");
  input.type="search";input.id="il-gallery-query";
- input.placeholder="Buscar gráfica, tema o indicador…";
- input.autocomplete="off";input.setAttribute("aria-label","Buscar entre las visualizaciones");
+ input.placeholder="Buscar estudio, gráfica, tema o indicador…";
+ input.autocomplete="off";input.setAttribute("aria-label","Buscar entre estudios y visualizaciones");
  const clear=el("button","il-gallery-clear","×");
  clear.type="button";clear.setAttribute("aria-label","Borrar búsqueda");
  clear.hidden=true;
  wrapper.append(lens,input,clear);
  const count=el("span","il-gallery-count");
  searchArea.append(wrapper,count);root.append(searchArea);
- const grid=el("div","il-gallery-grid");
- root.append(grid);
- const empty=el("p","il-gallery-empty","No hay gráficas para esta búsqueda.");
+ count.setAttribute("role","status");
+ const filters=el("div","il-gallery-filter");
+ filters.setAttribute("role","group");filters.setAttribute("aria-label","Tipo de contenido");
+ let selectedKind="todos";
+ const filterButtons=new Map();
+ for(const [kind,label] of [["todos","Todos"],["estudio","Estudios detallados"],["visualizacion","Visualizaciones"]]){
+  const button=el("button","",label);button.type="button";button.dataset.kind=kind;
+  button.setAttribute("aria-pressed",String(kind===selectedKind));filterButtons.set(kind,button);filters.append(button);
+ }
+ root.append(filters);
+ const studiesSection=el("section","il-gallery-group");
+ studiesSection.id="catalogo-estudios";
+ studiesSection.append(el("h2","","Estudios detallados"));
+ const studiesGrid=el("div","il-gallery-grid");studiesSection.append(studiesGrid);
+ const visualSection=el("section","il-gallery-group");
+ visualSection.id="catalogo-visualizaciones";
+ visualSection.append(el("h2","","Visualizaciones y exploradores"));
+ const grid=el("div","il-gallery-grid");visualSection.append(grid);
+ root.append(studiesSection,visualSection);
+ const empty=el("p","il-gallery-empty","No hay contenidos para esta búsqueda.");
  empty.hidden=true;root.append(empty);
  const socialIds=["il-pensions-chart","il-salaries-chart","il-housing-chart","il-concerns-chart"];
  const articles=new Map(socialIds.map(id=>[id,socialRoot.querySelector("#"+id)]));
@@ -176,6 +218,7 @@ export function createVisualizationGallery({treemap,socialRoot,rows,history,soci
     metric:"6 indicadores",info:"Vivienda · empleo · IPC…",
     keywords:"realidad datos indicadores paro desempleo inmigracion inflación sanidad economia salarios seguridad incrementos"}
  ];
+ const catalog=[...linkedStudies,...specs];
  const data={rows,history,social:socialData,housing:housingData};
  const nodes=new Map([
   ["gasto",treemap],["pensiones",articles.get("il-pensions-chart")],
@@ -218,10 +261,30 @@ export function createVisualizationGallery({treemap,socialRoot,rows,history,soci
   currentId=null;
   if(lastTrigger?.isConnected)lastTrigger.focus({preventScroll:true});
  });
+ const cards=new Map();
+ linkedStudies.forEach(spec=>{
+  const link=el("a","il-gallery-card is-linked");
+  link.href=spec.href;link.dataset.chart=spec.id;link.dataset.kind=spec.kind;
+  link.setAttribute("aria-label","Abrir "+spec.title);
+  const top=el("div","il-gallery-card-top");
+  top.append(el("span","il-gallery-card-tag",(spec.kind==="estudio"?"Estudio · ":"Explorador · ")+spec.tag),el("span","il-gallery-open-glyph","↗"));
+  link.append(top,el("h3","",spec.title),el("strong","il-gallery-card-value",spec.metric));
+  const preview=el("div","il-gallery-linked-preview");preview.setAttribute("aria-hidden","true");
+  if(spec.id==="interes-compuesto"){
+   // Miniatura determinista de la misma trayectoria real del estudio.
+   preview.append(spark(Array.from({length:68},(_,age)=>3000*1.076**age),{color:"#19376d",minY:0,maxY:450000}));
+  }else if(spec.id==="mapa-dinero"||spec.id==="administraciones"){
+   preview.append(treemapThumbnail(rows));
+  }else{
+   preview.textContent="Programas · propuestas · fuentes";
+  }
+  link.append(preview,el("span","il-gallery-card-description",spec.description),el("span","il-gallery-card-period",spec.info));
+  (spec.kind==="estudio"?studiesGrid:grid).append(link);cards.set(spec.id,link);
+ });
  specs.forEach(spec=>{
   const button=el("button","il-gallery-card");
   button.type="button";
-  button.dataset.chart=spec.id;
+  button.dataset.chart=spec.id;button.dataset.kind="visualizacion";
   button.setAttribute("aria-label","Ampliar gráfica: "+spec.title);
   const top=el("div","il-gallery-card-top");
   top.append(el("span","il-gallery-card-tag",spec.tag),
@@ -231,21 +294,23 @@ export function createVisualizationGallery({treemap,socialRoot,rows,history,soci
   const note=el("span","il-gallery-card-period",spec.info);
   button.append(top,name,metric,thumbnail(spec,data),note);
   button.addEventListener("click",()=>openChart(spec.id,button));
-  grid.append(button);
+  grid.append(button);cards.set(spec.id,button);
  });
  const filter=()=>{
-  const query=normal(input.value);
-  let visible=0;
-  for(const spec of specs){
-   const btn=grid.querySelector('[data-chart="'+spec.id+'"]');
-   const haystack=normal(spec.title+" "+spec.tag+" "+spec.info+" "+spec.keywords);
-   btn.hidden=Boolean(query)&&!haystack.includes(query);
-   if(!btn.hidden)visible++;
+  const query=input.value;
+  let visible=0,studies=0,visuals=0;
+  for(const spec of catalog){
+   const card=cards.get(spec.id);
+   card.hidden=!matchesCatalogEntry(spec,query,selectedKind);
+   if(!card.hidden){visible++;if(spec.kind==="estudio")studies++;else visuals++;}
   }
-  count.textContent=visible+" de "+specs.length+" gráficas";
+  studiesSection.hidden=studies===0;visualSection.hidden=visuals===0;
+  count.textContent=visible+" de "+catalog.length+" contenidos";
   empty.hidden=visible>0;
-  clear.hidden=!query;
+  clear.hidden=!normal(query);
+  for(const [kind,button] of filterButtons)button.setAttribute("aria-pressed",String(kind===selectedKind));
  };
+ for(const [kind,button] of filterButtons)button.addEventListener("click",()=>{selectedKind=kind;filter()});
  input.addEventListener("input",filter);
  clear.addEventListener("click",()=>{input.value="";filter();input.focus();});
  filter();

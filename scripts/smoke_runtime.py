@@ -368,7 +368,7 @@ def main() -> None:
                 raise AssertionError("Error Observable al abrir categoría prefiltrada")
             print("Cobertura interactiva validada: 591 registros, barras y filtro PGE 4")
 
-            # Landing: only compact gallery and six static data previews.
+            # Studies catalog: original six previews and four linked works.
             # Full charts load on demand through the same openChart handler.
             atlas_url=f"http://127.0.0.1:{server.server_port}/{BASE}/visualizaciones.html"
             atlas=subprocess.run(
@@ -389,7 +389,16 @@ def main() -> None:
                 'data-chart="vivienda"',
                 'data-chart="preocupaciones"',
                 'data-chart="indicadores"',
-                "6 de 6 gráficas",
+                "10 de 10 contenidos",
+                "<h1>Estudios</h1>",
+                'id="catalogo-estudios"',
+                'id="catalogo-visualizaciones"',
+                'data-chart="interes-compuesto"',
+                'data-chart="elecciones-29n"',
+                'data-chart="mapa-dinero"',
+                'data-chart="administraciones"',
+                'href="./interes-compuesto.html"',
+                'data-kind="estudio"',
                 'class="il-gallery-dialog"',
                 "28,4 %"
             ):
@@ -399,7 +408,7 @@ def main() -> None:
                 raise AssertionError("RuntimeError en galería")
             if 'class="il-treemap"' in atlas_dom:
                 raise AssertionError("El treemap gigante sigue visible en la portada")
-            print("Galería compacta: seis tarjetas, vista previa, buscador sin treemap gigante")
+            print("Estudios: dos estudios detallados, ocho visualizaciones y exploradores; buscador común")
             for width, height in ((1440, 900), (390, 844)):
                 nav_page = subprocess.run(
                     [*args[:-1], f"--window-size={width},{height}",

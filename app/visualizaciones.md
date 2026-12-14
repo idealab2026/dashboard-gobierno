@@ -1,5 +1,5 @@
 ---
-title: Visualizaciones de datos | España en Datos
+title: Estudios | España en Datos
 theme: light
 sidebar: false
 toc: false
@@ -18,6 +18,22 @@ html{scroll-behavior:smooth;font-size:16px}
 .il-finder-guide{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;font:.78rem/1.5 system-ui,sans-serif;color:#53657b;margin:5px 0 15px}
 .il-finder-guide span{display:inline-flex;align-items:center;gap:6px;border:1px solid #e3e7ee;border-radius:7px;padding:7px 9px}
 @media(max-width:700px){.il-finder-hero{margin-top:10px}.il-finder-hero h1{font-size:2rem}}
+/* Catálogo único: estudios detallados y visualizaciones, sin alterar sus fuentes. */
+.il-gallery-intro p{width:100%;max-width:none!important;margin:0 0 15px;color:#52627a;font:.9rem/1.6 system-ui,sans-serif}
+.il-gallery-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.il-gallery-filter button{border:1px solid #dbe3eb;background:#fff;color:#314863;border-radius:7px;padding:8px 12px;font:650 .78rem/1.3 system-ui,sans-serif;cursor:pointer}
+.il-gallery-filter button[aria-pressed="true"]{border-color:#0b2447;background:#0b2447;color:white}
+.il-gallery-filter button:focus-visible{outline:2px solid #b89b5e;outline-offset:2px}
+.il-gallery-group{margin:0 0 22px}
+.il-gallery-group[hidden]{display:none}
+.il-gallery-group h2{color:#0b2447;font:700 1.18rem/1.3 Georgia,serif;margin:4px 0 11px}
+a.il-gallery-card{text-decoration:none!important;box-sizing:border-box}
+.il-gallery-card.is-linked{height:auto;min-height:260px}
+.il-gallery-card-description{font-size:.77rem;line-height:1.55;color:#52627a;display:block;margin:8px 0;text-align:justify;text-align-last:left;hyphens:auto}
+.il-gallery-linked-preview{display:flex;align-items:center;justify-content:center;height:90px;background:#f5f7fa;border-radius:6px;margin:6px 0 10px;color:#19376d;font-size:.85rem;font-weight:700}
+.il-gallery-linked-preview svg{width:100%;height:100%;display:block}
+@media(max-width:540px){.il-gallery-filter{gap:5px}.il-gallery-filter button{font-size:.68rem;padding:7px 8px}.il-gallery-card.is-linked{min-height:224px}.il-gallery-card-description{font-size:.66rem}.il-gallery-linked-preview{height:66px}.il-gallery-group h2{font-size:1rem}}
+
 /* Cabecera V3: producto primero, afiliación corporativa única y menús compactos. */
 .idealab-nav {
   position: sticky; top: 0; z-index: 1100;
@@ -671,7 +687,7 @@ font:750 .76rem/1.3 system-ui,sans-serif;padding:9px 12px;cursor:pointer;white-s
   </div>
   <div class="idealab-nav-links">
     <a class="idealab-nav-priority" href="/#mapa-dinero">Mapa del dinero</a>
-    <a class="is-active" aria-current="page" href="/visualizaciones.html">Visualizaciones</a>
+    <a class="is-active" aria-current="page" href="/visualizaciones.html">Estudios</a>
     <details class="idealab-nav-areas">
       <summary>Áreas temáticas</summary>
       <div class="idealab-nav-areas-panel">
@@ -705,7 +721,7 @@ font:750 .76rem/1.3 system-ui,sans-serif;padding:9px 12px;cursor:pointer;white-s
     <div class="idealab-nav-mobile-panel">
       <a href="/">Inicio</a>
       <a href="/#mapa-dinero">Mapa del dinero</a>
-      <a aria-current="page" href="/visualizaciones.html">Visualizaciones</a>
+      <a aria-current="page" href="/visualizaciones.html">Estudios</a>
       <a href="/finanzas-publicas.html">Finanzas públicas</a>
       <a href="/buscador-partidas.html">Buscar partidas</a>
       <a href="/administraciones.html">Administraciones</a>
@@ -776,8 +792,9 @@ if(new URLSearchParams(window.location.search).has("nav-qa")){
 
 
 <div class="il-gallery-intro">
-  <span>OBSERVATORIO · ATLAS VISUAL</span>
-  <h1>Visualizaciones</h1>
+  <span>OBSERVATORIO · INVESTIGACIÓN Y DATOS</span>
+  <h1>Estudios</h1>
+  <p>Catálogo de estudios detallados, visualizaciones interactivas y exploradores de España en Datos. Consulta las fuentes, los cálculos y la metodología de cada trabajo.</p>
 </div>
 
 <div id="visual-gallery-root"></div>

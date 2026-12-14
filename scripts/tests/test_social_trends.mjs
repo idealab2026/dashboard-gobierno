@@ -76,3 +76,25 @@ test("compact atlas renders all six interactive previews with search and modal",
  assert.doesNotMatch(page,/<div id="cofog-treemap-root"><\/div>/);
  assert.doesNotMatch(page,/<div class="il-audit"/);
 });
+
+import {linkedStudies,matchesCatalogEntry} from "../../app/components/visualization-gallery.js";
+test("Estudios unifica los trabajos publicados y los seis gráficos originales",()=>{
+ const page=readFileSync(new URL("../../app/visualizaciones.md",import.meta.url),"utf8");
+ assert.match(page,/<h1>Estudios<\/h1>/);
+ const gallery=readFileSync(new URL("../../app/components/visualization-gallery.js",import.meta.url),"utf8");
+ assert.match(gallery,/const catalog=\[\.\.\.linkedStudies,\.\.\.specs\]/);
+ const byId=new Map(linkedStudies.map(s=>[s.id,s]));
+ assert.equal(linkedStudies.length,4);
+ assert.equal(byId.get("interes-compuesto").href,"./interes-compuesto.html");
+ assert.equal(byId.get("elecciones-29n").kind,"estudio");
+ for(const entry of linkedStudies){
+  const slug=entry.href.replace("./","").replace(".html",".md");
+  assert.ok(readFileSync(new URL("../../app/"+slug,import.meta.url),"utf8").length>0);
+ }
+ assert.equal(linkedStudies.filter(s=>matchesCatalogEntry(s,"interés jubilación","estudio")).length,1);
+ assert.equal(linkedStudies.filter(s=>matchesCatalogEntry(s,"","estudio")).length,2);
+ assert.equal(linkedStudies.filter(s=>matchesCatalogEntry(s,"","visualizacion")).length,2);
+ assert.equal(matchesCatalogEntry(byId.get("interes-compuesto"),"","visualizacion"),false);
+ assert.equal(matchesCatalogEntry({title:"Salarios por edad",tag:"Sociedad"},"salarios edad","visualizacion"),true);
+ assert.equal(matchesCatalogEntry({title:"Salarios por edad"},"","estudio"),false);
+});

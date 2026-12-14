@@ -10,6 +10,10 @@ El **Sankey interactivo original de IDEA LAB** es la visualización protagonista
 
 Esta web se construye con **Observable Framework** desde `app/` y se publica exclusivamente mediante el workflow público `.github/workflows/observable-pages.yml`, utilizando **GitHub Pages → Source: GitHub Actions**. La antigua carpeta `docs/` ya no es la fuente de publicación. El resultado en `dist/` contiene únicamente los recursos públicos auditados.
 
+## Estudios
+
+El [catálogo de Estudios](https://idealab2026.github.io/dashboard-gobierno/visualizaciones.html) reúne las visualizaciones interactivas, los exploradores de finanzas públicas y los estudios detallados. Conserva la dirección histórica para que sigan funcionando los enlaces a gráficos específicos. Los nuevos estudios con página propia se registran en `app/components/visualization-gallery.js` (`linkedStudies`), con título, tipo, tema, palabras clave, descripción y enlace.
+
 ## Datos y actualización
 
 - **Fuente estadística:** organismos públicos y emisores de datos oficiales identificados en los metadatos.

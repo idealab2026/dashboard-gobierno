@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 const pages=[
   ["index","Mapa del dinero"],["finanzas-publicas","Finanzas públicas"],
   ["administraciones","Administraciones"],["buscador-partidas","Buscar partidas"],
-  ["visualizaciones","Visualizaciones"],["metodologia","Metodología"],
+  ["visualizaciones","Estudios"],["metodologia","Metodología"],
   ["actualizaciones","Actualizaciones"],["quienes-somos","Quiénes somos"]
 ];
 const read=p=>readFileSync(new URL("../../app/"+p+".md",import.meta.url),"utf8");
@@ -28,7 +28,7 @@ for(const [file,label] of pages){
     assert.match(nav,/class="idealab-nav-mobile"/);
     assert.match(nav,/<summary>Áreas temáticas<\/summary>/);
     assert.match(nav,/<summary>Más<\/summary>/);
-    for(const name of ["Mapa del dinero","Visualizaciones","Finanzas públicas",
+    for(const name of ["Mapa del dinero","Estudios","Finanzas públicas",
       "Buscar partidas","Administraciones"]){
       assert.ok(nav.includes(name),file+" carece de "+name);
     }
@@ -62,4 +62,12 @@ test("Visualizaciones mantiene eliminado el segundo separador dorado",()=>{
   const s=read("visualizaciones");
   assert.match(s,/\.il-gallery-intro\{[^\n]*border-top:0\}/);
   assert.doesNotMatch(s,/\.il-gallery-intro\{[^\n]*border-top:2px/);
+});
+test("Estudios sustituye a Visualizaciones en todos los menús, incluidos los estudios individuales",()=>{
+ for(const page of [...pages.map(([slug])=>slug),"elecciones-29n","interes-compuesto"]){
+  const source=read(page);
+  const nav=source.slice(source.indexOf('<nav class="idealab-nav"'),source.indexOf("</nav>"));
+  assert.equal((nav.match(/href="\/visualizaciones\.html"[^>]*>Estudios<\/a>/g)||[]).length,2,page);
+  assert.doesNotMatch(nav,/>Visualizaciones<\/a>/);
+ }
 });

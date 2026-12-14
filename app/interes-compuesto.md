@@ -278,7 +278,7 @@ footer: IDEA LAB · Investigación y divulgación independiente
   </div>
   <div class="idealab-nav-links">
     <a class="idealab-nav-priority" href="/#mapa-dinero">Mapa del dinero</a>
-    <a href="/visualizaciones.html">Visualizaciones</a>
+    <a class="is-active" href="/visualizaciones.html">Estudios</a>
     <details class="idealab-nav-areas">
       <summary>Áreas temáticas</summary>
       <div class="idealab-nav-areas-panel">
@@ -287,7 +287,7 @@ footer: IDEA LAB · Investigación y divulgación independiente
         <a href="/#empleo">Empleo</a>
         <a href="/#vivienda">Vivienda</a>
         <a href="/#estado">Sector público</a>
-        <a class="is-active" href="/#pensiones" aria-current="true">Pensiones</a>
+        <a href="/#pensiones">Pensiones</a>
         <a href="/#sociedad">Sociedad</a>
         <a href="/#mundo">Mundo</a>
       </div>
@@ -312,7 +312,7 @@ footer: IDEA LAB · Investigación y divulgación independiente
     <div class="idealab-nav-mobile-panel">
       <a href="/">Inicio</a>
       <a href="/#mapa-dinero">Mapa del dinero</a>
-      <a href="/visualizaciones.html">Visualizaciones</a>
+      <a class="is-active" href="/visualizaciones.html">Estudios</a>
       <a href="/finanzas-publicas.html">Finanzas públicas</a>
       <a href="/buscador-partidas.html">Buscar partidas</a>
       <a href="/administraciones.html">Administraciones</a>
@@ -322,7 +322,7 @@ footer: IDEA LAB · Investigación y divulgación independiente
       <a href="/#empleo">Empleo</a>
       <a href="/#vivienda">Vivienda</a>
       <a href="/#estado">Sector público</a>
-      <a class="is-active" href="/#pensiones" aria-current="true">Pensiones</a>
+      <a href="/#pensiones">Pensiones</a>
       <a href="/#sociedad">Sociedad</a>
       <a href="/#mundo">Mundo</a>
       <div class="idealab-nav-mobile-heading">Más información</div>
@@ -455,6 +455,7 @@ if(new URLSearchParams(window.location.search).has("nav-qa")){
 <li><a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html" target="_blank" rel="noopener noreferrer">Aswath Damodaran, NYU Stern · Historical Returns on Stocks, Bonds and Bills</a>. Serie histórica de rendimientos bursátiles estadounidenses con dividendos desde 1928; referencia adicional, no fuente directa de la tasa seleccionada.</li>
 </ul>
 <p>Las tablas y gráficos son cálculos propios de IDEA LAB a partir de las hipótesis expuestas, no estadísticas oficiales de España ni datos observados del futuro.</p>
+<a class="ic-action" href="/visualizaciones.html">Volver a Estudios</a>
 <a class="ic-action" href="/#pensiones">Volver a Pensiones y demografía</a>
 </section>
 </article>
