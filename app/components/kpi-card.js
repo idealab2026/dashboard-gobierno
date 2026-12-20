@@ -140,6 +140,13 @@ export function KpiCard(data, options = {}) {
     : "";
 
 
+  const smiContext = () => isSmi ? htl.html`<div class="kpi-smi-context">
+    <p>La revisión de prórrogas y derogaciones es parcial. Las fechas de publicación y de efectos son distintas; la primera disponibilidad histórica no está acreditada.</p>
+    <p>Fuentes: <a href="https://www.mites.gob.es/" target="_blank" rel="noopener noreferrer">Ministerio de Trabajo y Economía Social</a> y <a href="https://www.boe.es/" target="_blank" rel="noopener noreferrer">Agencia Estatal Boletín Oficial del Estado</a>. Proyección de IDEA LAB; no es un documento oficial.</p>
+    <p><a href="./data/public-minimum-wage-smi.json">Consultar procedencia y fechas</a> · <a href="https://www.mites.gob.es/es/extras/avisolegal.htm">Condiciones del Ministerio</a> · <a href="https://www.boe.es/informacion/aviso_legal/">Condiciones del BOE</a></p>
+  </div>` : "";
+  const mobilePeriod = isSmi && referencePeriod === "1900" ? "Referencia original 1900, sin interpretación acreditada" : referencePeriod;
+
   const source =
     latest.source ||
     "Fuente no disponible";
@@ -216,7 +223,7 @@ export function KpiCard(data, options = {}) {
 
       </div>
 
-      ${definition || status
+      ${definition || status || isSmi
       ? htl.html`
               <details class="kpi-details">
 
@@ -246,6 +253,7 @@ export function KpiCard(data, options = {}) {
           : ""
         }
 
+                  ${smiContext()}
                 </div>
 
               </details>
@@ -262,7 +270,8 @@ export function KpiCard(data, options = {}) {
           </div>
           ${status ? htl.html`<div><strong>Estado:</strong> ${status}</div>` : ""}
           ${definition ? htl.html`<div><strong>Definición:</strong> ${definition}</div>` : ""}
-          <div><strong>Periodo:</strong> ${referencePeriod}</div>
+          <div><strong>Periodo:</strong> ${mobilePeriod}</div>
+          ${smiContext()}
         </div>
       </details>
 
