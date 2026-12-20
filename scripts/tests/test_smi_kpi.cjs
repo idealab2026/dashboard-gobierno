@@ -15,3 +15,12 @@ test('la aclaración se muestra solo si el SMI incluye el punto de 2021',async()
  assert.doesNotMatch(render(month,[row(month,2026,1221)]),/En 2021 el SMI/);
  assert.doesNotMatch(render(other,[row(other,2021,965),row(other,2026,1221)]),/En 2021 el SMI/);
 });
+test('la ficha SMI expone limitaciones y no interpreta 1900 como periodo',async()=>{
+ const {KpiCard}=await modulePromise;
+ const id='smi_mensual_14_pagas_Total';
+ const html=KpiCard([{...row(id,2026,1221),reference_period:'1900'}],{indicatorId:id});
+ assert.match(html,/Referencia original 1900, sin interpretación acreditada/);
+ assert.match(html,/revisión de prórrogas y derogaciones es parcial/);
+ assert.match(html,/public-minimum-wage-smi\.json/);
+ assert.match(html,/Boletín Oficial del Estado/);
+});

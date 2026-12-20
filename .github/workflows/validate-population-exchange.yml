@@ -10,6 +10,8 @@ on:
       - 'scripts/tests/test_smi_kpi.cjs'
       - 'scripts/select_prices.py'
       - 'scripts/select_wages.py'
+      - 'scripts/select_smi.py'
+      - 'scripts/tests/test_smi_consumer.py'
       - 'scripts/select_labour.py'
       - 'scripts/tests/test_labour_consumer.py'
       - 'scripts/catalogo_empleo_epa.py'
@@ -55,6 +57,7 @@ jobs:
       - run: python -m unittest discover -s scripts/tests -p 'test_labour_contract.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_smi_contract.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_labour_consumer.py' -v
+      - run: python -m unittest discover -s scripts/tests -p 'test_smi_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_wages_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_finance_consumer.py' -v
       - run: python -m unittest discover -s scripts/tests -p 'test_catalogo_precios.py' -v
@@ -131,6 +134,10 @@ jobs:
         run: python scripts/select_wages.py
       - name: Select verified central EPA labour rates or keep producer
         run: python scripts/select_labour.py
+      - name: Select verified central SMI or keep producer
+        run: python scripts/select_smi.py
+      - name: Confirm real central SMI selection
+        run: python -c 'import json,pathlib; assert json.loads(pathlib.Path(".smi-build-status.json").read_text())["origin"] == "central_verified"'
       - name: Confirm real central labour selection
         run: python -c 'import json,pathlib; assert json.loads(pathlib.Path(".labour-build-status.json").read_text())["origin"] == "central_verified"'
       - name: Confirm real central wages selection
@@ -161,6 +168,8 @@ jobs:
         run: cp .wages-build-status.json dist/data/wages-origin.json
       - name: Record EPA labour source used for this build
         run: cp .labour-build-status.json dist/data/labour-origin.json
+      - name: Record SMI source used for this build
+        run: cp .smi-build-status.json dist/data/smi-origin.json
       - name: Record population source used for this build
         run: cp .population-build-status.json dist/data/population-origin.json
       - name: Record public finance source used for this build

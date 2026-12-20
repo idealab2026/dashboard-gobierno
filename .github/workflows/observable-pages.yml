@@ -91,6 +91,8 @@ jobs:
         run: python scripts/select_wages.py
       - name: Select verified central EPA labour rates or keep producer
         run: python scripts/select_labour.py
+      - name: Select verified central SMI or keep producer
+        run: python scripts/select_smi.py
       - name: Select verified central public finance or keep producer
         run: python scripts/select_finance.py
       - name: Compile original V2 dashboard and Sankey
@@ -113,6 +115,8 @@ jobs:
         run: cp .wages-build-status.json dist/data/wages-origin.json
       - name: Record EPA labour source used for this build
         run: cp .labour-build-status.json dist/data/labour-origin.json
+      - name: Record SMI source used for this build
+        run: cp .smi-build-status.json dist/data/smi-origin.json
       - name: Record population source used for this build
         run: cp .population-build-status.json dist/data/population-origin.json
       - name: Record public finance source used for this build
