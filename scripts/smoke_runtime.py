@@ -12,10 +12,11 @@ import http.server
 import pathlib
 import re
 import shutil
-import subprocess
 import tempfile
 import threading
 import urllib.request
+
+from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -27,6 +28,11 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class LocalServer(http.server.ThreadingHTTPServer):
+    # Chrome requests the data and the Observable modules in parallel.
+    request_queue_size = 128
+
+
 def main() -> None:
     if not (DIST / "index.html").is_file():
         raise SystemExit("No se encontró dist/index.html: primero compilar la web.")
@@ -35,14 +41,37 @@ def main() -> None:
          if (binary := shutil.which(name))),
         None,
     )
-    if not chrome:
-        raise SystemExit("No hay Chromium/Google Chrome: no se permite publicar sin probar el runtime.")
+    with tempfile.TemporaryDirectory(prefix="idealab-runtime-") as tmp, sync_playwright() as pw:
+        # --dump-dom with a virtual clock can finish before a local module,
+        # a data file or a requestAnimationFrame callback has been processed.
+        # Keep the actual Chrome build, with an isolated context per route.
+        # CI supplies Chrome. Developers may use the matching Playwright Chromium.
+        # launch() fails if neither is installed.
+        browser = pw.chromium.launch(executable_path=chrome, headless=True)
 
-    with tempfile.TemporaryDirectory(prefix="idealab-runtime-") as tmp:
+        def render(target: str, width: int = 1440, height: int = 900) -> str:
+            with browser.new_context(viewport={"width": width, "height": height}) as context:
+                tab = context.new_page()
+                errors = []
+                tab.on("pageerror", lambda error: errors.append(str(error)))
+                tab.on("requestfailed", lambda req: errors.append(
+                    f"{req.url} {req.failure}") if req.url.startswith(url) else None)
+                response = tab.goto(target, wait_until="networkidle", timeout=85000)
+                if response is None or response.status != 200:
+                    raise AssertionError(f"Chrome no pudo cargar {target}")
+                # Both the geometry check and the gallery paint on the next frame.
+                tab.evaluate("() => new Promise(resolve => requestAnimationFrame("
+                             "() => requestAnimationFrame(() => resolve(true))))")
+                dom = tab.content()
+                errors.extend(re.findall(r"RuntimeError:[^<]{0,180}", dom))
+                if errors:
+                    raise AssertionError(f"Error en {target}: {errors[:3]}")
+                return dom
+
         tmp_path = pathlib.Path(tmp)
         (tmp_path / BASE).symlink_to(DIST, target_is_directory=True)
         handler = functools.partial(QuietHandler, directory=str(tmp_path))
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        server = LocalServer(("127.0.0.1", 0), handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
@@ -51,22 +80,7 @@ def main() -> None:
                 if response.status != 200:
                     raise AssertionError(f"Servidor local: HTTP {response.status}")
 
-            args = [
-                chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
-                "--disable-dev-shm-usage", "--disable-extensions",
-                "--disable-background-networking", "--no-first-run",
-                "--no-default-browser-check",
-                f"--user-data-dir={tmp_path / 'chrome-profile'}",
-                "--window-size=1440,900",
-                "--virtual-time-budget=15000",
-                "--dump-dom", url,
-            ]
-            result = subprocess.run(args, text=True, capture_output=True, timeout=85)
-            if result.returncode:
-                raise AssertionError(
-                    f"Chrome falló (exit {result.returncode}): {result.stderr[-2500:]}"
-                )
-            dom = result.stdout
+            dom = render(url)
             if not dom.strip().lower().startswith("<!doctype html") and "<html" not in dom[:400]:
                 raise AssertionError(f"Chrome no devolvió HTML: {dom[:600]!r}")
             for error in ("RuntimeError: circular definition", "RuntimeError:",
@@ -89,13 +103,7 @@ def main() -> None:
                 # Heavy multi-module SPA can finish its first Chrome paint before
                 # the Observable async bundle is ready on a cold CI worker.
                 # Retry with a fresh profile, but still require every signal.
-                retry=subprocess.run([
-                    *args[:-3],
-                    "--virtual-time-budget=28000","--dump-dom",url
-                ],text=True,capture_output=True,timeout=85)
-                if retry.returncode:
-                    raise AssertionError("Segundo intento Chrome fallido: "+retry.stderr[-800:])
-                dom=retry.stdout
+                dom = render(url)
                 checks={
                     "Sankey interactivo": 'class="pf-explorer' in dom,
                     "España en un minuto": "<h2>España en un minuto</h2>" in dom,
@@ -161,11 +169,7 @@ def main() -> None:
             # The QA deeplink calls EXACTLY that same handler to ensure the
             # drawer is populated rather than opened as an empty white box.
             central_url=url+"?detalle-central=1#mapa-dinero"
-            central=subprocess.run([*args[:-1],"--virtual-time-budget=15000",central_url],
-                                   text=True,capture_output=True,timeout=85)
-            if central.returncode:
-                raise AssertionError("Chrome no abre el detalle del nodo S.13")
-            center_dom=central.stdout
+            center_dom = render(central_url)
             for fragment in (
                 'class="pf-explorer is-detail-open',
                 'class="pf-center-facts"',
@@ -184,12 +188,7 @@ def main() -> None:
             # Debt is a separate STATE Treasury flow within the same
             # public Sankey component, not mixed with government S.13 COFOG.
             finance_url=url+"?vista=deuda#mapa-dinero"
-            debt=subprocess.run([*args[:-1],"--virtual-time-budget=18000",
-                                 finance_url],
-                text=True,capture_output=True,timeout=85)
-            if debt.returncode:
-                raise AssertionError("Chrome no abre el modo deuda")
-            finance_dom=debt.stdout
+            finance_dom = render(finance_url)
             for fragment in (
                 'class="pf-tesoro"',
                 'class="pf-tesoro-scroll"',
@@ -224,13 +223,7 @@ def main() -> None:
                   'data-administration-mode="regions"',
                   'class="ad-flow"'))
             ]:
-                scoped = subprocess.run(
-                    [*args[:-1], "--virtual-time-budget=14000", url+query],
-                    text=True, capture_output=True, timeout=85
-                )
-                if scoped.returncode:
-                    raise AssertionError("Chrome no carga scope del Sankey en portada "+query)
-                scoped_dom=scoped.stdout
+                scoped_dom = render(url + query)
                 for required in expected:
                     if required not in scoped_dom:
                         raise AssertionError("Portada "+query+" sin "+required)
@@ -259,13 +252,7 @@ def main() -> None:
                  "programa",("453A","DOCUMENTACIÓN DEL PROGRAMA",
                            'data-selected-program="453A"')),
             ]:
-                result=subprocess.run(
-                    [*args[:-1],"--virtual-time-budget=15000",url+query],
-                    text=True,capture_output=True,timeout=85
-                )
-                if result.returncode:
-                    raise AssertionError("Chrome no carga desglose ministerial "+query)
-                page=result.stdout
+                page = render(url + query)
                 if 'data-drill-level="'+level+'"' not in page:
                     raise AssertionError("Nivel ministerial equivocado "+query)
                 if 'class="mbt-svg"' not in page or "RuntimeError:" in page:
@@ -283,19 +270,7 @@ def main() -> None:
 
 
             search_url = f"http://127.0.0.1:{server.server_port}/{BASE}/buscador-partidas.html"
-            search_args = [
-                *args[:-1],
-                "--virtual-time-budget=12000",
-                search_url,
-            ]
-            search_result = subprocess.run(
-                search_args, text=True, capture_output=True, timeout=85
-            )
-            if search_result.returncode:
-                raise AssertionError(
-                    f"Chrome no abre buscador: {search_result.stderr[-2500:]}"
-                )
-            search_dom = search_result.stdout
+            search_dom = render(search_url)
             checks_search = {
                 "Formulario de búsqueda": 'class="spending-finder"' in search_dom,
                 "Documentos oficiales indexados": ('class="sf-record sf-card-open"' in search_dom and 'class="sf-card-lineage"' in search_dom),
@@ -315,7 +290,7 @@ def main() -> None:
                     "runtime_errors": [q for q in
                         ("RuntimeError:", "ReferenceError", "SyntaxError", "NotFoundError")
                         if q in search_dom],
-                    "stderr_tail": search_result.stderr[-900:]
+                    "url": search_url
                 })
                 raise AssertionError(f"Buscador incompleto en Chrome: {checks_search}")
             # The publicly indexed administrative records must be searchable:
@@ -348,13 +323,7 @@ def main() -> None:
             # A deep link selects the very same bar that a click selects,
             # preserving the option to clear it and all index counters.
             classified_url = search_url + "?clasificacion=area&grupo=4"
-            grouped = subprocess.run(
-                [*args[:-1], "--virtual-time-budget=10000", classified_url],
-                text=True, capture_output=True, timeout=85
-            )
-            if grouped.returncode:
-                raise AssertionError("Chrome no abre el gráfico prefiltrado")
-            classified_dom=grouped.stdout
+            classified_dom = render(classified_url)
             if ('data-classification-key="4" aria-pressed="true"' not in classified_dom and
                 'aria-pressed="true" data-classification-key="4"' not in classified_dom):
                 raise AssertionError("La barra de área económica no está seleccionada")
@@ -371,13 +340,7 @@ def main() -> None:
             # Studies catalog: original six previews and four linked works.
             # Full charts load on demand through the same openChart handler.
             atlas_url=f"http://127.0.0.1:{server.server_port}/{BASE}/visualizaciones.html"
-            atlas=subprocess.run(
-                [*args[:-1],"--virtual-time-budget=11000",atlas_url],
-                text=True,capture_output=True,timeout=85
-            )
-            if atlas.returncode:
-                raise AssertionError("Chrome no abre el atlas")
-            atlas_dom=atlas.stdout
+            atlas_dom = render(atlas_url)
             for fragment in (
                 'class="il-gallery"',
                 'id="il-gallery-query"',
@@ -409,18 +372,12 @@ def main() -> None:
             if 'class="il-treemap"' in atlas_dom:
                 raise AssertionError("El treemap gigante sigue visible en la portada")
             print("Estudios: dos estudios detallados, ocho visualizaciones y exploradores; buscador común")
-            for width, height in ((1440, 900), (390, 844)):
-                nav_page = subprocess.run(
-                    [*args[:-1], f"--window-size={width},{height}",
-                     "--virtual-time-budget=16000", atlas_url+"?nav-qa=1"],
-                    text=True, capture_output=True, timeout=85
-                )
-                if nav_page.returncode:
-                    raise AssertionError("Chrome no verificó menú "+str(width))
+            for width, height in ((1440, 900), (390, 844), (320, 740)):
+                nav_dom = render(atlas_url + "?nav-qa=1", width, height)
                 import re as _nav_re
                 match=_nav_re.search(
                     r'<div id="il-atlas-nav-qa"[^>]*data-status="([^"]+)"[^>]*>(.*?)</div>',
-                    nav_page.stdout, _nav_re.DOTALL
+                    nav_dom, _nav_re.DOTALL
                 )
                 if not match:
                     raise AssertionError("No se ejecutó la prueba geométrica del menú a "+str(width))
@@ -446,13 +403,7 @@ def main() -> None:
                                'class="il-social-objectives"'))
             ):
                 chart_url=atlas_url+"?grafica="+chart_name
-                page=subprocess.run(
-                    [*args[:-1],"--virtual-time-budget=15000",chart_url],
-                    text=True,capture_output=True,timeout=85
-                )
-                if page.returncode:
-                    raise AssertionError("Chrome no abre gráfica ampliada "+chart_name)
-                html=page.stdout
+                html = render(chart_url)
                 for fragment in visible:
                     if fragment not in html:
                         raise AssertionError("Modal de "+chart_name+" sin "+fragment)
@@ -466,13 +417,7 @@ def main() -> None:
             # Verify a query submitted from the homepage is applied at the destination.
             from urllib.parse import quote
             filtered_url = search_url + "?q=" + quote("Honduras")
-            filtered = subprocess.run(
-                [*args[:-1], "--virtual-time-budget=8000", filtered_url],
-                text=True, capture_output=True, timeout=85
-            )
-            if filtered.returncode:
-                raise AssertionError(f"Chrome no ejecuta consulta: {filtered.stderr[-1200:]}")
-            filtered_dom = filtered.stdout
+            filtered_dom = render(filtered_url)
             if "Empleo y resiliencia para mujeres migrantes" not in filtered_dom:
                 import re as _re
                 result_header = _re.search(
@@ -493,13 +438,7 @@ def main() -> None:
 
             # Fail publication if the ordinary synonym "sanidad" shows an empty result.
             health_url = search_url + "?q=sanidad"
-            health = subprocess.run(
-                [*args[:-1], "--virtual-time-budget=8000", health_url],
-                text=True, capture_output=True, timeout=85
-            )
-            if health.returncode:
-                raise AssertionError("Chrome no ejecuta q=sanidad")
-            health_dom = health.stdout
+            health_dom = render(health_url)
             if ('Sin coincidencias en el índice disponible' in health_dom or
                     '102.942' not in health_dom or
                     'Servicios hospitalarios' not in health_dom):
@@ -510,14 +449,7 @@ def main() -> None:
 
             # A common search must show the entire verified lineage BELOW
             # the results, with a functional deep-link to the original Sankey.
-            hospital = subprocess.run(
-                [*args[:-1], "--virtual-time-budget=10000",
-                 search_url+"?q=hospital"],
-                text=True, capture_output=True, timeout=85
-            )
-            if hospital.returncode:
-                raise AssertionError("Chrome no ejecuta q=hospital")
-            hospital_dom=hospital.stdout
+            hospital_dom = render(search_url + "?q=hospital")
             for required in (
                 'class="sf-result-group"',
                 'class="sf-card-lineage"',
@@ -558,13 +490,7 @@ def main() -> None:
             # Road maintenance query must lead to an actual 453C State Budget
             # program, never to a fabricated execution figure from COFOG 04.5.
             road_url = search_url + "?q=" + quote("mantenimiento de carreteras")
-            road = subprocess.run(
-                [*args[:-1], "--virtual-time-budget=8000", road_url],
-                text=True, capture_output=True, timeout=85
-            )
-            if road.returncode:
-                raise AssertionError("Chrome no ejecuta consulta de mantenimiento de carreteras")
-            road_dom = road.stdout
+            road_dom = render(road_url)
             for required in ("Conservación, mantenimiento y explotación de carreteras",
                              "1.208,41 M€", "453C", "Ver capítulos presupuestarios",
                              "Crédito PGE · no ejecutado"):
@@ -599,13 +525,7 @@ def main() -> None:
                 ("09.1",("09.1.1", "09.1.2", "NIVEL 3 COFOG")),
             ]:
                 selected_url=url+"?detalle-cofog="+code
-                result=subprocess.run(
-                    [*args[:-1],"--virtual-time-budget=12000",selected_url],
-                    text=True,capture_output=True,timeout=85
-                )
-                if result.returncode:
-                    raise AssertionError("Chrome no abre COFOG "+code)
-                page=result.stdout
+                page = render(selected_url)
                 for item in fragments:
                     if item not in page:
                         raise AssertionError("Falta partida en "+code+": "+item)
@@ -658,13 +578,7 @@ def main() -> None:
                 ("07.3.1",("Sin programas indexados para esta clase",)),
             ]:
                 selected_url=url+"?detalle-cofog="+class_code
-                result=subprocess.run(
-                    [*args[:-1],"--virtual-time-budget=12000",selected_url],
-                    text=True,capture_output=True,timeout=85
-                )
-                if result.returncode:
-                    raise AssertionError("Chrome no abre clase COFOG "+class_code)
-                page=result.stdout
+                page = render(selected_url)
                 if ('data-selected-class="'+class_code+'"' not in page or
                     'aria-current="step"' not in page or
                     'class="pf-inline-extension"' not in page):
@@ -706,13 +620,7 @@ def main() -> None:
                 ("?tipo=ccaa&id=1", ("Andalucía","2024","COFOG","Salud"))
             ]:
                 admin_url=f"http://127.0.0.1:{server.server_port}/{BASE}/administraciones.html"+type_arg
-                admin_browser = subprocess.run(
-                    [*args[:-1], "--virtual-time-budget=10000", admin_url],
-                    text=True, capture_output=True, timeout=85
-                )
-                if admin_browser.returncode:
-                    raise AssertionError("Chrome no abre Sankeys por administración: "+type_arg)
-                admin_dom=admin_browser.stdout
+                admin_dom = render(admin_url)
                 for needle_text in expected:
                     if needle_text not in admin_dom:
                         raise AssertionError(f"Falta {needle_text} en Sankey {type_arg}")
@@ -735,13 +643,7 @@ def main() -> None:
                  ("Crédito PGE · no gasto ejecutado","Consultar fuente oficial"))
             ]:
                 deep_url=f"http://127.0.0.1:{server.server_port}/{BASE}/administraciones.html"+query
-                browser=subprocess.run(
-                    [*args[:-1],"--virtual-time-budget=14000",deep_url],
-                    text=True,capture_output=True,timeout=85
-                )
-                if browser.returncode:
-                    raise AssertionError("Fallo Chrome en nivel: "+query)
-                page=browser.stdout
+                page = render(deep_url)
                 for fragment in required:
                     if fragment not in page:
                         raise AssertionError("Falta rama o clase "+query+": "+fragment)
@@ -781,6 +683,7 @@ def main() -> None:
             server.shutdown()
             server.server_close()
             thread.join(timeout=3)
+            browser.close()
 
 
 if __name__ == "__main__":

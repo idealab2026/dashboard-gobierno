@@ -20,6 +20,14 @@ export default {
 })();
 </script>
 <style id="il-editorial-typography-contract">
+/* En móvil, el extremo derecho del menú queda a 55 px del borde.
+   Reservar también un margen visible de 12 px a la izquierda. */
+@media (max-width: 412px) {
+  .idealab-nav .idealab-nav-mobile[open] > .idealab-nav-mobile-panel {
+    max-width: calc(100vw - 67px) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
 /* CONTRATO GLOBAL DE MAQUETACIÓN (ver AGENTS.md).
    El contenido de lectura ocupa el ancho disponible. Justificar párrafos,
    pero jamás aplicar el justificado a botones, cifras, títulos o navegación. */
