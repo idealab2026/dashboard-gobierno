@@ -7,7 +7,18 @@ export default {
  pager: false,
  preserveExtension: true,
  head: `<link rel="icon" type="image/svg+xml" href="./favicon.svg"><meta name="theme-color" content="#07304b">
-<script defer src="https://idealab2026.github.io/audiencia-v1.js" integrity="sha384-zj6fOcgqqdTNdE+1Mt+tVM9I5AI1igqixHaAhGeRdapL8+UcY/4ApF/z7z3PDEhB" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(() => {
+  if (location.origin !== "https://idealab2026.github.io") return;
+  const counter = document.createElement("script");
+  counter.async = true;
+  counter.integrity = "sha384-zj6fOcgqqdTNdE+1Mt+tVM9I5AI1igqixHaAhGeRdapL8+UcY/4ApF/z7z3PDEhB";
+  counter.crossOrigin = "anonymous";
+  counter.referrerPolicy = "no-referrer";
+  counter.src = "https://idealab2026.github.io/audiencia-v1.js";
+  document.head.appendChild(counter);
+})();
+</script>
 <style id="il-editorial-typography-contract">
 /* CONTRATO GLOBAL DE MAQUETACIÓN (ver AGENTS.md).
    El contenido de lectura ocupa el ancho disponible. Justificar párrafos,
