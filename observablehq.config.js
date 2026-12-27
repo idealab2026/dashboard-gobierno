@@ -7,8 +7,7 @@ export default {
  pager: false,
  preserveExtension: true,
  head: `<link rel="icon" type="image/svg+xml" href="./favicon.svg"><meta name="theme-color" content="#07304b">
-<!-- IDEA LAB · España en Datos · Cloudflare Web Analytics (free, cookieless) -->
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"6fbdc8b6250b4bcba242121576b1e5f7"}'></script>
+<script defer src="https://idealab2026.github.io/audiencia-v1.js" integrity="sha384-zj6fOcgqqdTNdE+1Mt+tVM9I5AI1igqixHaAhGeRdapL8+UcY/4ApF/z7z3PDEhB" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style id="il-editorial-typography-contract">
 /* CONTRATO GLOBAL DE MAQUETACIÓN (ver AGENTS.md).
    El contenido de lectura ocupa el ancho disponible. Justificar párrafos,
