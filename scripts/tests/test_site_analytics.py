@@ -1,6 +1,7 @@
 """One pinned, institutional counter on the public pages."""
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -11,8 +12,32 @@ class InstitutionalAudience(unittest.TestCase):
         self.assertIn('root: "app"', config)
         self.assertIn('base: "/dashboard-gobierno/"', config)
         self.assertEqual(config.count("audiencia-v1.js"), 1)
-        self.assertRegex(config, r'<script defer src="https://idealab2026\.github\.io/audiencia-v1\.js" integrity="sha384-[a-zA-Z0-9+/]{64}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>')
+        self.assertRegex(config, r'counter\.integrity = "sha384-[a-zA-Z0-9+/]{64}"')
         self.assertNotRegex(config.lower(), r'cloudflareinsights|data-cf-beacon|goatcounter|google-analytics|googletagmanager|visitor_id|apikey')
+
+    def test_async_public_origin_only(self):
+        # A local build must work offline, even if GitHub Pages is unreachable.
+        subprocess.run(["node", "--input-type=module", "-e", r"""
+            import assert from "node:assert/strict";
+            import vm from "node:vm";
+            import config from "./observablehq.config.js";
+            const loader = config.head.match(/<script>([\s\S]*?)<\/script>/)[1];
+            for (const origin of ["http://127.0.0.1:8000", "https://example.org", "https://idealab2026.github.io"]) {
+              const scripts = [];
+              const document = {createElement: tag => ({tag}), head: {appendChild: s => scripts.push(s)}};
+              vm.runInNewContext(loader, {location:{origin},document});
+              if (origin === "https://idealab2026.github.io") {
+                assert.equal(scripts.length, 1);
+                const s = scripts[0];
+                assert.equal(s.tag, "script");
+                assert.equal(s.async, true);
+                assert.equal(s.src, origin + "/audiencia-v1.js");
+                assert.equal(s.integrity, "sha384-zj6fOcgqqdTNdE+1Mt+tVM9I5AI1igqixHaAhGeRdapL8+UcY/4ApF/z7z3PDEhB");
+                assert.equal(s.crossOrigin, "anonymous");
+                assert.equal(s.referrerPolicy, "no-referrer");
+              } else assert.equal(scripts.length, 0);
+            }
+        """], cwd=ROOT, check=True)
 
     def test_no_other_counters_on_pages(self):
         self.assertFalse((ROOT / "app/components/site-analytics.js").exists())
