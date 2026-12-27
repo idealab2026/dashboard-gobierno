@@ -503,7 +503,9 @@ Se conservan enlaces a [INE](https://www.ine.es/) y [IGAE](https://www.igae.pap.
 
 ## Analítica de uso del observatorio
 
-Utilizamos **Cloudflare Web Analytics** para conocer, de forma agregada, las visitas a las páginas de España en Datos, su procedencia general y el rendimiento de carga. Hemos instalado el fragmento de medición únicamente en este observatorio, sin incorporar cookies de seguimiento propias ni mezclar sus estadísticas con otros proyectos. El servicio recibe datos técnicos de navegación necesarios para elaborar sus informes; [Cloudflare explica su funcionamiento y privacidad](https://developers.cloudflare.com/web-analytics/about/).
+IDEA LAB suma las entradas y páginas vistas por día, sección, procedencia general y tipo de dispositivo. El contador envía únicamente códigos de categorías a Google Apps Script, que procesa la conexión de red. Los recuentos se mantienen en el panel privado institucional durante una ventana de 180 días. El contador no usa cookies ni guarda IP, enlaces completos, consultas o identificadores de visitante. Respeta las señales Global Privacy Control y Do Not Track.
+
+Una visita es una entrada directa, sin referencia o desde otra web. El recorrido interno suma páginas vistas. Los bloqueadores y los límites del servicio pueden reducir el recuento.
 
 Este sistema **no registra las búsquedas que introducen los lectores ni qué ramas del Sankey abren**. Esas interacciones no están cuantificadas y no presentamos estimaciones como si fueran datos observados. Las estadísticas empiezan cuando la instalación queda operativa, sin recuperación de visitas previas.
 
