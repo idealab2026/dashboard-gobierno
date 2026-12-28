@@ -12,10 +12,10 @@ export default {
   if (location.origin !== "https://idealab2026.github.io") return;
   const counter = document.createElement("script");
   counter.async = true;
-  counter.integrity = "sha384-zj6fOcgqqdTNdE+1Mt+tVM9I5AI1igqixHaAhGeRdapL8+UcY/4ApF/z7z3PDEhB";
+  counter.integrity = "sha384-tyx3lApXxAONoR7s+d4IQcegDIUCnAzt3sMOL5oOiedXdRahQD/Wsqu0OQHtcJds";
   counter.crossOrigin = "anonymous";
   counter.referrerPolicy = "no-referrer";
-  counter.src = "https://idealab2026.github.io/audiencia-v1.js";
+  counter.src = "https://idealab2026.github.io/audiencia-v2.js";
   document.head.appendChild(counter);
 })();
 </script>
