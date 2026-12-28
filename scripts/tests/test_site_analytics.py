@@ -11,7 +11,7 @@ class InstitutionalAudience(unittest.TestCase):
         config = (ROOT / "observablehq.config.js").read_text(encoding="utf-8")
         self.assertIn('root: "app"', config)
         self.assertIn('base: "/dashboard-gobierno/"', config)
-        self.assertEqual(config.count("audiencia-v1.js"), 1)
+        self.assertEqual(config.count("audiencia-v2.js"), 1)
         self.assertRegex(config, r'counter\.integrity = "sha384-[a-zA-Z0-9+/]{64}"')
         self.assertNotRegex(config.lower(), r'cloudflareinsights|data-cf-beacon|goatcounter|google-analytics|googletagmanager|visitor_id|apikey')
 
@@ -31,8 +31,8 @@ class InstitutionalAudience(unittest.TestCase):
                 const s = scripts[0];
                 assert.equal(s.tag, "script");
                 assert.equal(s.async, true);
-                assert.equal(s.src, origin + "/audiencia-v1.js");
-                assert.equal(s.integrity, "sha384-zj6fOcgqqdTNdE+1Mt+tVM9I5AI1igqixHaAhGeRdapL8+UcY/4ApF/z7z3PDEhB");
+                assert.equal(s.src, origin + "/audiencia-v2.js");
+                assert.equal(s.integrity, "sha384-tyx3lApXxAONoR7s+d4IQcegDIUCnAzt3sMOL5oOiedXdRahQD/Wsqu0OQHtcJds");
                 assert.equal(s.crossOrigin, "anonymous");
                 assert.equal(s.referrerPolicy, "no-referrer");
               } else assert.equal(scripts.length, 0);
@@ -42,10 +42,10 @@ class InstitutionalAudience(unittest.TestCase):
     def test_no_other_counters_on_pages(self):
         self.assertFalse((ROOT / "app/components/site-analytics.js").exists())
         for page in (ROOT / "app").glob("*.md"):
-            self.assertNotRegex(page.read_text(encoding="utf-8").lower(), r'installsiteanalytics|site-analytics\.js|audiencia-v1\.js|goatcounter|cloudflareinsights')
+            self.assertNotRegex(page.read_text(encoding="utf-8").lower(), r'installsiteanalytics|site-analytics\.js|audiencia-v[12]\.js|goatcounter|cloudflareinsights')
         self.assertIn("Google Apps Script", (ROOT / "app/metodologia.md").read_text())
 
     def test_custom_sankey_events_are_only_local_hooks(self):
         code = (ROOT / "app/components/public-finance-sankey.js").read_text()
         self.assertIn('new CustomEvent("idealab:analytics"', code)
-        self.assertNotRegex(code, r'goatcounter|audiencia-v1\.js|script\.google\.com')
+        self.assertNotRegex(code, r'goatcounter|audiencia-v[12]\.js|script\.google\.com')

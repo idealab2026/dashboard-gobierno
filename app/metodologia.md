@@ -503,7 +503,7 @@ Se conservan enlaces a [INE](https://www.ine.es/) y [IGAE](https://www.igae.pap.
 
 ## Analítica de uso del observatorio
 
-IDEA LAB suma las entradas y páginas vistas por día, sección, procedencia general y tipo de dispositivo. El contador envía únicamente códigos de categorías a Google Apps Script, que procesa la conexión de red. Los recuentos se mantienen en el panel privado institucional durante una ventana de 180 días. El contador no usa cookies ni guarda IP, enlaces completos, consultas o identificadores de visitante. Respeta las señales Global Privacy Control y Do Not Track.
+IDEA LAB suma las entradas y páginas vistas por día, sección, procedencia general y tipo de dispositivo. El contador envía únicamente códigos de categorías a Google Apps Script, que procesa la conexión de red. Los recuentos se mantienen en el panel privado institucional durante una ventana de 180 días. Los navegadores de uso interno pueden guardar voluntariamente una marca local para distinguir sus visitas dentro del total. Se envía solo la categoría, sin identificar el navegador. El contador no usa cookies ni guarda IP, enlaces completos, consultas o identificadores de visitante. Respeta las señales Global Privacy Control y Do Not Track.
 
 Una visita es una entrada directa, sin referencia o desde otra web. El recorrido interno suma páginas vistas. Los bloqueadores y los límites del servicio pueden reducir el recuento.
 
