@@ -85,21 +85,21 @@ test("Estudios unifica los trabajos publicados y los seis gráficos originales",
  const gallery=readFileSync(new URL("../../app/components/visualization-gallery.js",import.meta.url),"utf8");
  assert.match(gallery,/const catalog=\[\.\.\.linkedStudies,\.\.\.specs\]/);
  const byId=new Map(linkedStudies.map(s=>[s.id,s]));
- assert.equal(linkedStudies.length,7);
+ assert.equal(linkedStudies.length,6);
  assert.equal(byId.get("empleo-privado-y-bienestar").href,"./empleo-privado-y-bienestar.html");
  assert.ok(matchesCatalogEntry(byId.get("empleo-privado-y-bienestar"),"tribuna empleo privado","estudio"));
  assert.equal(byId.get("interes-compuesto").href,"./interes-compuesto.html");
- assert.equal(byId.get("sueldos-y-prestaciones").href,"./sueldos-y-prestaciones.html");
+ assert.equal(byId.has("sueldos-y-prestaciones"),false);
  assert.equal(byId.get("paro-y-vacantes").href,"./paro-y-vacantes.html");
  assert.ok(matchesCatalogEntry(byId.get("paro-y-vacantes"),"paro cotizaciones","estudio"));
- assert.ok(matchesCatalogEntry(byId.get("sueldos-y-prestaciones"),"dependencia hogares","estudio"));
+ assert.ok(matchesCatalogEntry(byId.get("empleo-privado-y-bienestar"),"dependencia hogares","estudio"));
  assert.equal(byId.get("elecciones-29n").kind,"estudio");
  for(const entry of linkedStudies){
   const slug=entry.href.replace("./","").replace(".html",".md");
   assert.ok(readFileSync(new URL("../../app/"+slug,import.meta.url),"utf8").length>0);
  }
  assert.equal(linkedStudies.filter(s=>matchesCatalogEntry(s,"interés jubilación","estudio")).length,1);
- assert.equal(linkedStudies.filter(s=>matchesCatalogEntry(s,"","estudio")).length,5);
+ assert.equal(linkedStudies.filter(s=>matchesCatalogEntry(s,"","estudio")).length,4);
  assert.equal(linkedStudies.filter(s=>matchesCatalogEntry(s,"","visualizacion")).length,2);
  assert.equal(matchesCatalogEntry(byId.get("interes-compuesto"),"","visualizacion"),false);
  assert.equal(matchesCatalogEntry({title:"Salarios por edad",tag:"Sociedad"},"salarios edad","visualizacion"),true);

@@ -337,7 +337,7 @@ def main() -> None:
                 raise AssertionError("Error Observable al abrir categoría prefiltrada")
             print("Cobertura interactiva validada: 591 registros, barras y filtro PGE 4")
 
-            # Studies catalog: original six previews and seven linked works.
+            # Studies catalog: original six previews and six linked works.
             # Full charts load on demand through the same openChart handler.
             atlas_url=f"http://127.0.0.1:{server.server_port}/{BASE}/visualizaciones.html"
             atlas_dom = render(atlas_url)
@@ -352,15 +352,13 @@ def main() -> None:
                 'data-chart="vivienda"',
                 'data-chart="preocupaciones"',
                 'data-chart="indicadores"',
-                "13 de 13 contenidos",
+                "12 de 12 contenidos",
                 "<h1>Estudios</h1>",
                 'id="catalogo-estudios"',
                 'id="catalogo-visualizaciones"',
                 'data-chart="empleo-privado-y-bienestar"',
                 'href="./empleo-privado-y-bienestar.html"',
-                'data-chart="sueldos-y-prestaciones"',
                 'data-chart="paro-y-vacantes"',
-                'href="./sueldos-y-prestaciones.html"',
                 'href="./paro-y-vacantes.html"',
                 'data-chart="interes-compuesto"',
                 'data-chart="elecciones-29n"',
@@ -373,11 +371,13 @@ def main() -> None:
             ):
                 if fragment not in atlas_dom:
                     raise AssertionError("Galería compacta no renderizada: "+fragment)
+            if "sueldos-y-prestaciones" in atlas_dom:
+                raise AssertionError("El catálogo incluye una entrada retirada")
             if any(s in atlas_dom for s in ("RuntimeError:","Uncaught SyntaxError")):
                 raise AssertionError("RuntimeError en galería")
             if 'class="il-treemap"' in atlas_dom:
                 raise AssertionError("El treemap gigante sigue visible en la portada")
-            print("Estudios: cinco estudios detallados, ocho visualizaciones y exploradores; buscador común")
+            print("Estudios: cuatro estudios detallados, ocho visualizaciones y exploradores; buscador común")
             for width, height in ((1440, 900), (390, 844), (320, 740)):
                 nav_dom = render(atlas_url + "?nav-qa=1", width, height)
                 import re as _nav_re
@@ -395,7 +395,6 @@ def main() -> None:
             print("Menú atlas validado en escritorio y móvil")
 
             for slug, fragments in (
-                ("sueldos-y-prestaciones", ("38,6 %", "60,1 %", "puesto 8 de 37", "8,70 millones")),
                 ("paro-y-vacantes", ("puesto 2 de 32", "75,56 €", "2.075,56 €", "48,3 %")),
             ):
                 study = render(url + slug + ".html", 390, 844)

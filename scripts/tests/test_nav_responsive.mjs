@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 const pages=[
   ["index","Mapa del dinero"],["finanzas-publicas","Finanzas públicas"],
   ["administraciones","Administraciones"],["buscador-partidas","Buscar partidas"],
-  ["visualizaciones","Estudios"],["empleo-privado-y-bienestar","Estudios"],["sueldos-y-prestaciones","Estudios"],["paro-y-vacantes","Estudios"],["metodologia","Metodología"],
+  ["visualizaciones","Estudios"],["empleo-privado-y-bienestar","Estudios"],["paro-y-vacantes","Estudios"],["metodologia","Metodología"],
   ["actualizaciones","Actualizaciones"],["quienes-somos","Quiénes somos"]
 ];
 const read=p=>readFileSync(new URL("../../app/"+p+".md",import.meta.url),"utf8");
