@@ -3044,6 +3044,7 @@ const sectionDefinitions = {
 
 
   empleo: {
+    study: {label: "Estudio · Paro, vacantes y cotizaciones", href: "./paro-y-vacantes.html"},
     kicker: "02 · Mercado laboral",
     title: "Empleo y salarios",
     description:
@@ -3140,6 +3141,7 @@ const sectionDefinitions = {
 
 
   estado: {
+    study: {label: "Estudio · Sueldos públicos, pensiones y ayudas", href: "./sueldos-y-prestaciones.html"},
     kicker: "04 · Sector público",
     title: "Finanzas públicas",
     description:
@@ -3582,6 +3584,14 @@ function renderMetricSection(sectionId) {
       );
     }
 
+
+    if (config.study) {
+      const link = document.createElement("a");
+      link.className = "section-action";
+      link.href = config.study.href;
+      link.textContent = config.study.label;
+      columnaAnalisis.append(link);
+    }
 
     content.append(
       columnaAnalisis

@@ -34,6 +34,19 @@ a.il-gallery-card{text-decoration:none!important;box-sizing:border-box}
 .il-gallery-linked-preview svg{width:100%;height:100%;display:block}
 @media(max-width:540px){.il-gallery-filter{gap:5px}.il-gallery-filter button{font-size:.68rem;padding:7px 8px}.il-gallery-card.is-linked{min-height:224px}.il-gallery-card-description{font-size:.66rem}.il-gallery-linked-preview{height:66px}.il-gallery-group h2{font-size:1rem}}
 
+/* Los estudios con textos y gráficos propios necesitan etiquetas completas. */
+#catalogo-estudios .il-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#catalogo-estudios .il-gallery-bar-row>span{font-size:.72rem;color:#364f65}
+#catalogo-estudios .il-gallery-bar-row{grid-template-columns:116px 1fr}
+#catalogo-estudios .il-gallery-bars{padding:0 10px;box-sizing:border-box}
+@media(min-width:1280px){#catalogo-estudios .il-gallery-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){
+ #catalogo-estudios .il-gallery-grid{grid-template-columns:1fr}
+ #catalogo-estudios .il-gallery-card{padding:14px}
+ #catalogo-estudios .il-gallery-card-description{font-size:.85rem}
+ #catalogo-estudios .il-gallery-card h3{font-size:1rem}
+ #catalogo-estudios .il-gallery-card-period{font-size:.73rem}
+}
 /* Cabecera V3: producto primero, afiliación corporativa única y menús compactos. */
 .idealab-nav {
   position: sticky; top: 0; z-index: 1100;

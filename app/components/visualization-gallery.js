@@ -21,6 +21,16 @@ const normal=s=>(s||"").toLocaleLowerCase("es").normalize("NFD")
  .replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
 // Catálogo de trabajos con página propia. Añadir aquí cada nuevo estudio publicado.
 export const linkedStudies=Object.freeze([
+ {id:"sueldos-y-prestaciones",kind:"estudio",title:"¿Depende del Estado más de la mitad de los adultos?",tag:"Sector público",
+  metric:"38,6 % individual",info:"31 dic. 2026 · Microdatos de la EPA",
+  href:"./sueldos-y-prestaciones.html",bars:[["Individual",38.6],["En su hogar",60.1]],max:100,
+  description:"Empleo público, pensiones y prestaciones desde los 20 años. Recuento por persona y por convivencia.",
+  keywords:"dependencia ingresos estado empleo publico pensiones ayudas subsidio hogares OCDE"},
+ {id:"paro-y-vacantes",kind:"estudio",title:"¿Por qué cuesta contratar con un 10,3 % de paro?",tag:"Mercado laboral",
+  metric:"2.º de 32 países",info:"31 dic. 2026 · Paro y cotizaciones",
+  href:"./paro-y-vacantes.html",bars:[["España",10.3],["OCDE",5]],max:12,
+  description:"Paro en la OCDE en octubre y dificultades para contratar. Simula el efecto de bajar las cotizaciones.",
+  keywords:"paro vacantes desempleo empresas salarios cotizaciones sociales coste laboral construcción agricultura OCDE"},
  {id:"interes-compuesto",kind:"estudio",title:"De 3.000 € al nacer a una renta de jubilación",tag:"Pensiones · Ahorro",
   metric:"2.960,25 €/mes",info:"14 dic. 2026 · Simulación financiera",href:"./interes-compuesto.html",
   description:"67 años de capitalización y 25 años de retiradas. Fórmulas, tablas, hipótesis y vídeo original.",
@@ -270,7 +280,10 @@ export function createVisualizationGallery({treemap,socialRoot,rows,history,soci
   top.append(el("span","il-gallery-card-tag",(spec.kind==="estudio"?"Estudio · ":"Explorador · ")+spec.tag),el("span","il-gallery-open-glyph","↗"));
   link.append(top,el("h3","",spec.title),el("strong","il-gallery-card-value",spec.metric));
   const preview=el("div","il-gallery-linked-preview");preview.setAttribute("aria-hidden","true");
-  if(spec.id==="interes-compuesto"){
+  if(spec.bars){
+   preview.append(stackedBars(spec.bars.map(([text,value])=>({label:text+" "+ES.format(value)+" %",value})),
+                              {max:spec.max,color:"#006b68"}));
+  }else if(spec.id==="interes-compuesto"){
    // Miniatura determinista de la misma trayectoria real del estudio.
    preview.append(spark(Array.from({length:68},(_,age)=>3000*1.076**age),{color:"#19376d",minY:0,maxY:450000}));
   }else if(spec.id==="mapa-dinero"||spec.id==="administraciones"){
