@@ -3141,7 +3141,6 @@ const sectionDefinitions = {
 
 
   estado: {
-    study: {label: "Estudio · Sueldos públicos, pensiones y ayudas", href: "./sueldos-y-prestaciones.html"},
     kicker: "04 · Sector público",
     title: "Finanzas públicas",
     description:

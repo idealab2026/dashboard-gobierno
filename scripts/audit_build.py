@@ -5,7 +5,8 @@ import sys
 from pathlib import Path
 d=Path("dist")
 errors=[]
-for name in ("index.html","finanzas-publicas.html","metodologia.html","buscador-partidas.html","administraciones.html","interes-compuesto.html","visualizaciones.html","empleo-privado-y-bienestar.html","sueldos-y-prestaciones.html","paro-y-vacantes.html"):
+if (d/"sueldos-y-prestaciones.html").exists(): errors.append("La compilación incluye un artículo retirado")
+for name in ("index.html","finanzas-publicas.html","metodologia.html","buscador-partidas.html","administraciones.html","interes-compuesto.html","visualizaciones.html","empleo-privado-y-bienestar.html","paro-y-vacantes.html"):
     if not (d/name).exists(): errors.append("Falta página "+name)
 f=(d/"finanzas-publicas.html")
 if f.exists():
@@ -71,7 +72,7 @@ class AnchorLinks(HTMLParser):
    if href:self.hrefs.append(href)
 
 pages=("index.html","quienes-somos.html","actualizaciones.html",
-       "metodologia.html","finanzas-publicas.html","buscador-partidas.html","administraciones.html","interes-compuesto.html","visualizaciones.html","empleo-privado-y-bienestar.html","sueldos-y-prestaciones.html","paro-y-vacantes.html")
+       "metodologia.html","finanzas-publicas.html","buscador-partidas.html","administraciones.html","interes-compuesto.html","visualizaciones.html","empleo-privado-y-bienestar.html","paro-y-vacantes.html")
 for page in pages:
  published=d/page
  if not published.exists():

@@ -434,7 +434,7 @@ if(new URLSearchParams(window.location.search).has("nav-qa")){
 <li>Seguridad Social · <a href="https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/10721/10957/9932/4315/4316">Tipos de cotización de 2026</a>. BOE · <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-2548">Tarifa de primas, cuadro II</a> y <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11637">modelo de recibo salarial</a>.</li>
 </ul>
 </section>
-<div class="ed-related"><a href="/visualizaciones.html">Volver a Estudios</a><a href="/sueldos-y-prestaciones.html">¿Depende del Estado más de la mitad de los adultos?</a></div>
+<div class="ed-related"><a href="/visualizaciones.html">Volver a Estudios</a><a href="/empleo-privado-y-bienestar.html">¿Quién paga las pensiones si cierra el taller?</a></div>
 </article>
 
 ```js
