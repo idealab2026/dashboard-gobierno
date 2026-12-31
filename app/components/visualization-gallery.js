@@ -21,6 +21,11 @@ const normal=s=>(s||"").toLocaleLowerCase("es").normalize("NFD")
  .replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
 // Catálogo de trabajos con página propia. Añadir aquí cada nuevo estudio publicado.
 export const linkedStudies=Object.freeze([
+ {id:"empleo-privado-y-bienestar",kind:"estudio",title:"¿Quién paga las pensiones si cierra el taller?",tag:"Tribuna · IDEA LAB",
+  metric:"46,5 % con empleo privado",info:"31 dic. 2026 · Población de 20 años o más",
+  href:"./empleo-privado-y-bienestar.html",bars:[["20 o más",46.5],["20 a 64",61.2],["65 o más",4.0]],max:100,
+  description:"El relevo en las empresas, los incentivos al trabajo y el futuro del Estado del bienestar. Compara el empleo privado por edad.",
+  keywords:"empleo privado autónomos relevo pensiones bienestar cotizaciones tribuna ingresos IMV edades incentivos"},
  {id:"sueldos-y-prestaciones",kind:"estudio",title:"¿Depende del Estado más de la mitad de los adultos?",tag:"Sector público",
   metric:"38,6 % individual",info:"31 dic. 2026 · Microdatos de la EPA",
   href:"./sueldos-y-prestaciones.html",bars:[["Individual",38.6],["En su hogar",60.1]],max:100,

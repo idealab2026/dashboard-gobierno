@@ -3175,6 +3175,7 @@ const sectionDefinitions = {
 
 
   pensiones: {
+    study: {label: "Tribuna · ¿Quién paga las pensiones si cierra el taller?", href: "./empleo-privado-y-bienestar.html"},
     kicker: "05 · Pensiones y demografía",
     title: "Pensiones, cotizantes y envejecimiento",
     description:

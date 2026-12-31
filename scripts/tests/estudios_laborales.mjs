@@ -50,3 +50,24 @@ test("El cambio de base cotiza y el ahorro no se gasta dos veces", () => {
       assert.ok(Math.abs(r.aumento*(1+r.nuevo)-bruto*puntos/100*traslado/100)<1e-8);
     }
 });
+
+import {reparto} from "../../app/components/empleo-privado.js";
+test("La tribuna distingue empleo privado, otros perceptores y resto sin duplicaciones",()=>{
+ const d=rows("epa-empleo-privado");
+ const mayor=reparto(d,"20+");
+ for (const [edad,porcentajes] of [["20+",["46.5","37.8","15.7"]],["20-64",["61.2","22.1","16.7"]],["65+",["4.0","83.2","12.9"]]]) {
+   const {grupos}=reparto(d,edad);
+   assert.deepEqual(grupos.map(g=>g.pct.toFixed(1)),porcentajes);
+ }
+ const suma=k=>d.reduce((acc,r)=>acc+Number(r[k]),0);
+ assert.equal(Math.round(suma("privado")/100)*100,19115800);
+ assert.equal(Math.round(suma("publico_principal")/100)*100,3736800);
+ const joven=d.find(r=>r.edad==="16-19");
+ const n=mayor.grupos[0].n, b=mayor.total, x=+joven.privado;
+ assert.equal((100*n/(b+Number(joven.poblacion)-x)).toFixed(1),"44.4");
+ assert.equal((100*(n+x)/(b+x)).toFixed(1),"46.8");
+ const ambos=suma("privado_con_ingreso")-Number(joven.privado_con_ingreso);
+ const ingresos=rows("epa-ingresos").find(r=>r.edad==="20"&&r.criterios==="7");
+ assert.equal((mayor.grupos[1].n+ambos).toFixed(2),ingresos.persona);
+ assert.equal((100*mayor.grupos[1].n/n).toFixed(1),"81.2");
+});
