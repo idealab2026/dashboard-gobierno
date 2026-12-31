@@ -337,7 +337,7 @@ def main() -> None:
                 raise AssertionError("Error Observable al abrir categoría prefiltrada")
             print("Cobertura interactiva validada: 591 registros, barras y filtro PGE 4")
 
-            # Studies catalog: original six previews and four linked works.
+            # Studies catalog: original six previews and six linked works.
             # Full charts load on demand through the same openChart handler.
             atlas_url=f"http://127.0.0.1:{server.server_port}/{BASE}/visualizaciones.html"
             atlas_dom = render(atlas_url)
@@ -352,10 +352,14 @@ def main() -> None:
                 'data-chart="vivienda"',
                 'data-chart="preocupaciones"',
                 'data-chart="indicadores"',
-                "10 de 10 contenidos",
+                "12 de 12 contenidos",
                 "<h1>Estudios</h1>",
                 'id="catalogo-estudios"',
                 'id="catalogo-visualizaciones"',
+                'data-chart="sueldos-y-prestaciones"',
+                'data-chart="paro-y-vacantes"',
+                'href="./sueldos-y-prestaciones.html"',
+                'href="./paro-y-vacantes.html"',
                 'data-chart="interes-compuesto"',
                 'data-chart="elecciones-29n"',
                 'data-chart="mapa-dinero"',
@@ -371,7 +375,7 @@ def main() -> None:
                 raise AssertionError("RuntimeError en galería")
             if 'class="il-treemap"' in atlas_dom:
                 raise AssertionError("El treemap gigante sigue visible en la portada")
-            print("Estudios: dos estudios detallados, ocho visualizaciones y exploradores; buscador común")
+            print("Estudios: cuatro estudios detallados, ocho visualizaciones y exploradores; buscador común")
             for width, height in ((1440, 900), (390, 844), (320, 740)):
                 nav_dom = render(atlas_url + "?nav-qa=1", width, height)
                 import re as _nav_re
@@ -387,6 +391,15 @@ def main() -> None:
                         match.group(0)[:450]
                     )
             print("Menú atlas validado en escritorio y móvil")
+
+            for slug, fragments in (
+                ("sueldos-y-prestaciones", ("38,6 %", "60,1 %", "puesto 8 de 37", "8,70 millones")),
+                ("paro-y-vacantes", ("puesto 2 de 32", "75,56 €", "2.075,56 €", "48,3 %")),
+            ):
+                study = render(url + slug + ".html", 390, 844)
+                for fragment in (*fragments, 'class="ed-spain"', 'id="lista-ocde"'):
+                    if fragment not in study:
+                        raise AssertionError(f"{slug} incompleto: {fragment}")
 
             # Deep-link and click use the same gallery openChart() handler.
             # The deep links let CI test dialogs without synthetic mouse clicks.
